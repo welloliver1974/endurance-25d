@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Endurance 25D</string>
+    <string name="title_activity_main">Endurance 25D</string>
+    <string name="package_name">com.endurance25d.hd</string>
+    <string name="custom_url_scheme">com.endurance25d.hd</string>
+</resources>

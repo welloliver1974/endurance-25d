@@ -1,0 +1,82 @@
+# QA and release evidence — Endurance 25D 1.1.3
+
+This document records how the 1.1.3 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
+
+## Automated checks
+
+| Check | Command | Result |
+|---|---|---|
+| Deterministic engine + traffic suite | `npm test` | **18/18 passed** |
+| TypeScript | `npx tsc --noEmit` | clean, no diagnostics |
+| Static web export | `npm run build` | success, `out/`, First Load JS **109 kB** |
+| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.60 MB |
+| Windows bundles | `npm run desktop:build` | MSI 3.69 MiB, NSIS setup 2.69 MiB, portable EXE 10.0 MB |
+
+The test suite covers the day table (targets, durations, spacing and nominal-speed pass rates), initial field population, clock expiry, collision and shoulder/ice behaviour, one pass per car, day-clear and trophy transitions, RNG determinism, retry-seed reuse, deterministic weather, night tint ranges, large frame steps, same-lane spawn overlap, no three-lane wall, an open lane every 20 m, and lane changes staying off on Days 1–2.
+
+Keyboard gating was verified deterministically in Node for all three schemes (WASD, Arrows, Hybrid): the active scheme's keys drive steer/throttle/brake, the inactive scheme's keys are ignored, and touch input still works in every scheme. The Settings segmented control and the persisted `keyScheme` value were checked in the static web build.
+
+Speed mode was verified by the new engine test: in `coast` the car bleeds speed with no pedal held; in `hold` it keeps the speed after accelerating, after releasing, and after braking. The Settings control and the persisted `speedMode` value were checked in the static web build.
+
+Title layout was measured at 1280×800 in the static build: the menu block is centred both axes (x≈484–795 of 1280, y≈159–641 of 800), the footer stays at the bottom and the page does not overflow.
+
+Nominal 240 km/h headless results per day: **192 / 250 / 246 / 241 / 246 passes** against targets of 150 / 220 / 220 / 220 / 220 (128% / 114% / 112% / 110% / 112%). Spacing is ~27 m on Day 1 and ~20 m on Days 2–5, so the road carries roughly 25–30% fewer cars than in 1.1.2 while every day stays winnable.
+
+## Rendered evidence
+
+Screenshots live in `docs/screenshots/`.
+
+| File | Scene |
+|---|---|
+| `title.png` | Costa Azul title diorama, centred menu (Day 1, golden hour) |
+| `day1.png` | Day 1 — Blue Coast: beach, ocean, foam, sailboats, lighthouse, start gantry |
+| `day3-sunset.png` | Day 3 — Frost Peak, snow at sunset |
+| `day4-city-dusk.png` | Day 4 — city, suburb → downtown at dusk |
+| `day4-city-night.png` | Day 4 — neon city at night |
+| `day5-night-snow.png` | Day 5 — final snowstorm at night |
+| `how-to-play.png`, `records.png`, `achievements.png`, `settings.png` | Menus |
+| `pause.png`, `game-over.png`, `day-clear.png`, `trophy.png` | Run overlays |
+| `android-title.png` | Title on the Android emulator, landscape |
+| `android-gameplay.png` | Day 1 gameplay on Android, touch HUD |
+| `android-gameplay-throttle.png` | GAS held: 188 km/h, 4th gear |
+| `android-game-over.png` | TIME UP / TEMPO ESGOTADO on Android |
+
+### Android device pass (emulator, Pixel-class 2400×1080)
+
+- Installed the debug APK with `adb install -r` and launched `com.endurance25d.hd/.MainActivity`.
+- Confirmed `sensorLandscape` lock, immersive system bars and keep-screen-on.
+- Confirmed the night title diorama, Campaign button, Endless (locked) and the PT-BR menu render in landscape.
+- Started Campaign, confirmed the countdown, HUD (DAY / PASS / TIME / SCORE), headlight beams, opponent sprites and striped shoulders.
+- Confirmed touch input end-to-end: a press-and-hold on **GAS** accelerated the car from rest to **188 km/h, 4th gear**, and the button showed its active state. Steering and the pedals sit clear of the speedometer.
+- Confirmed the **TIME UP** overlay with 0/200 cars and score 0 after the clock expired.
+- A host-side CPU-heavy pixel scan starved the software renderer and paused the frame loop; once stopped, the simulation resumed and the clock completed normally. This is an emulator resource artefact, not an app defect.
+
+### Touch HUD layout fix
+
+On coarse-pointer devices the speedometer was moved from the bottom-left corner to bottom-centre, because the steering pad already occupies the bottom-left and the two overlapped. Desktop (fine pointer) keeps the original bottom-left speedometer. Verified on the Android emulator at 2400×1080.
+
+## PWA / offline
+
+- `manifest.webmanifest` declares `display: standalone` with `display_override: ["fullscreen", "standalone"]`, the `#050A14` theme, and 192/512/maskable icons.
+- `sw.js` is cache-first for build chunks, sprites and icons, with a navigation network-first fallback.
+- Registration is production-only, uses the relative `./sw.js`, and is skipped for `capacitor://`, `file://`, `tauri.localhost` and `__TAURI_INTERNALS__`.
+- Cache version is stamped from `CACHE_VERSION` in `src/utils/version.ts`; bump it together with `CACHE` in `public/sw.js` on release.
+
+## Native shells
+
+- **Capacitor 8:** `appId com.endurance25d.hd`, `webDir out`, `androidScheme https`, `sensorLandscape`, `resizeableActivity=false`, immersive bars, `#050A14` window/status/navigation colours. Launcher icons and splashes are generated from the PWA art by `scripts/make-android-art.ps1`.
+- **Tauri 2:** identifier `com.endurance25d.hd`, title “Endurance 25D”, 1280×800 window (min 960×600), centred, `#050A14` background, MSI + NSIS targets, WebView2 download bootstrapper.
+
+## Brand audit
+
+- No file in `public/` has “enduro” in its name.
+- User-facing strings, metadata, manifests and native configuration use **Endurance 25D** / `com.endurance25d.hd` only.
+- The reference spritesheet lives in `docs/reference/` and is not packaged.
+- Internal code identifiers were renamed from the prototype name; the engine class is `EnduranceEngine`.
+
+## Known limitations / follow-ups
+
+- Android **release** APK/AAB is not signed: no keystore is committed. Signing steps are documented in `docs/BUILD.md`; do not ship the debug build to a store.
+- Human playtesting of feel and difficulty is still recommended; current evidence is deterministic simulation plus captured renders.
+- Performance was validated on desktop High and observed on a software-rendered emulator; profile on representative mid-range Android hardware before store submission.
+- Gamepad, virtual wheel, iOS, multiplayer and online leaderboards are V1.2 scope.

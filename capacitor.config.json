@@ -1,0 +1,15 @@
+{
+  "appId": "com.endurance25d.hd",
+  "appName": "Endurance 25D",
+  "webDir": "out",
+  "backgroundColor": "#050A14",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#050A14",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

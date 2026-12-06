@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endurance 25D — Mockup conceitual (dia/noite)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,800&family=Barlow:wght@400;600&display=swap');
+
+  :root{
+    --ink:#e8eef6;
+    --muted:#8b98ab;
+    --panel:#0d1420;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#070b12;color:var(--ink);font-family:Barlow,system-ui,sans-serif}
+  .wrap{max-width:1640px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  h1{font-family:'Barlow Condensed',Arial Narrow,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:38px;margin:0}
+  h1 span{color:#FFB020}
+  header p{margin:0;color:var(--muted);font-size:14px;max-width:560px}
+  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .item{min-width:0}
+  @media (max-width:1000px){.gallery{grid-template-columns:1fr}}
+  .label{display:flex;align-items:center;gap:10px;margin:6px 0 9px;font-family:'Barlow Condensed',Arial Narrow,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:20px;letter-spacing:.04em}
+  .label i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3BA7FF}
+  .label.night i{background:#FFB020}
+  .label.city i{background:#FF6B35}
+  .city .bar i{background:linear-gradient(90deg,#c2542e,#ffa45c)}
+  .city .timebar i{background:linear-gradient(90deg,#FFB020,#ffd79a)}
+  .note{margin:9px 2px 0;color:var(--muted);font-size:13px;line-height:1.55}
+  .note b{color:#cfe0f5}
+  .label small{font:600 12px Barlow,sans-serif;color:var(--muted);text-transform:none;letter-spacing:0;font-style:normal}
+
+  /* ---- cena ---- */
+  .scene{position:relative;width:100%;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;border-radius:10px;background:#0a0f18;box-shadow:0 20px 60px #000a,0 0 0 1px #ffffff14}
+  .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,#0000004d 100%)}
+
+  /* ---- HUD ---- */
+  .hud{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;padding:2.1cqw 2.8cqw;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-style:italic;text-transform:uppercase;color:#fff;text-shadow:0 .18cqw 0 #000a,0 0 1.1cqw #0009}
+  .hud b{font-weight:800}
+  .hud-left{display:flex;flex-direction:column;gap:.2cqw}
+  .hud-phase{font-size:3.1cqw;font-weight:800;line-height:.95;letter-spacing:.01em}
+  .hud-sub{font-size:1.05cqw;font-weight:600;color:#ffffffb8;letter-spacing:.14em;font-style:normal;text-transform:uppercase}
+  .hud-center{width:31cqw;display:flex;flex-direction:column;gap:.55cqw;margin-top:.2cqw}
+  .hud-pass{font-size:1.95cqw;font-weight:800;letter-spacing:.01em;display:flex;align-items:baseline;gap:.5cqw}
+  .hud-pass em{font-style:normal;font-weight:600;font-size:1.35cqw;color:#ffffffc9}
+  .bar{position:relative;height:.95cqw;border-radius:2px;background:#0b1220cc;border:1px solid #ffffff2e;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:1px;background:linear-gradient(90deg,#2f8fe8,#7cc8ff)}
+  .timebar{position:relative;height:.3cqw;border-radius:2px;background:#0b122099;overflow:hidden;width:92%}
+  .timebar i{display:block;height:100%;background:linear-gradient(90deg,#35D07F,#8ff0bd)}
+  .hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:.15cqw;text-align:right}
+  .hud-speed{font-size:1.95cqw;font-weight:800}
+  .hud-speed u{text-decoration:none;font-weight:600;font-size:1.2cqw;color:#ffffffc9}
+  .hud-gear{font-size:1.15cqw;font-weight:600;color:#ffffffd0;letter-spacing:.12em}
+  .hud-score{font-size:1.0cqw;font-weight:600;color:#ffffff8f;letter-spacing:.1em}
+
+  /* noite */
+  .night .bar i{background:linear-gradient(90deg,#e88a1a,#ffc25c)}
+  .night .hud-phase{color:#FFD9A0}
+  .night .timebar i{background:linear-gradient(90deg,#FF3B30,#ff8b84)}
+
+  footer{margin-top:34px;color:var(--muted);font-size:13px;line-height:1.6;border-top:1px solid #ffffff14;padding-top:16px}
+  footer b{color:#cfe0f5}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .sw{width:26px;height:26px;border-radius:6px;border:1px solid #ffffff22}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Endurance <span>25D</span> — mockup</h1>
+    <p>Composição, paleta e HUD da direção de arte do plano — <b>dia</b>, <b>noite</b> e <b>cidade (Dia 4)</b>. Os carros são os <b>sprites reais</b> do protótipo; cenário e HUD são desenhados aqui para simular o alvo. Não é render do jogo.</p>
+  </header>
+
+  <div class="label"><i></i> Dia <small>céu limpo, colinas em camadas, zebra no acostamento</small></div>
+  <section class="scene day" aria-label="Mockup do cenário de dia">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="none" role="img">
+      <defs>
+        <linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3AA0FF"/>
+          <stop offset="0.55" stop-color="#9AD8FF"/>
+          <stop offset="1" stop-color="#D6EEFF"/>
+        </linearGradient>
+        <radialGradient id="sunGlow">
+          <stop offset="0" stop-color="#FFF6D8" stop-opacity="0.85"/>
+          <stop offset="0.45" stop-color="#FFF3C4" stop-opacity="0.28"/>
+          <stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="roadDay" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#6A7078"/>
+          <stop offset="1" stop-color="#565C64"/>
+        </linearGradient>
+        <linearGradient id="fogDay" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.34"/>
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="stripesDay" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="22" height="44" fill="#FFD23F"/>
+          <rect x="22" width="22" height="44" fill="#1B1B1F"/>
+        </pattern>
+      </defs>
+
+      <rect width="1600" height="900" fill="url(#daySky)"/>
+      <circle cx="1240" cy="150" r="150" fill="url(#sunGlow)"/>
+      <circle cx="1240" cy="150" r="58" fill="#FFF6D8"/>
+
+      <g fill="#F7FBFF" opacity="0.95">
+        <ellipse cx="300" cy="152" rx="108" ry="30"/>
+        <ellipse cx="232" cy="166" rx="66" ry="22"/>
+        <ellipse cx="372" cy="162" rx="76" ry="24"/>
+        <ellipse cx="892" cy="112" rx="86" ry="26"/>
+        <ellipse cx="836" cy="124" rx="56" ry="19"/>
+        <ellipse cx="952" cy="120" rx="62" ry="21"/>
+        <ellipse cx="1140" cy="214" rx="70" ry="22"/>
+        <ellipse cx="1092" cy="224" rx="46" ry="16"/>
+      </g>
+
+      <path d="M0,430 C150,340 300,330 460,380 C620,430 740,360 900,375 C1060,390 1180,335 1330,365 C1450,389 1540,355 1600,375 L1600,900 L0,900 Z" fill="#6FCB7A"/>
+      <path d="M0,440 C140,385 300,390 450,420 C600,450 720,395 880,410 C1040,425 1160,390 1310,402 C1440,412 1530,398 1600,408 L1600,900 L0,900 Z" fill="#4FAE5C"/>
+      <path d="M0,460 C160,420 320,430 480,450 C640,470 760,420 920,435 C1080,450 1220,415 1380,430 C1490,440 1560,428 1600,435 L1600,900 L0,900 Z" fill="#2F7D45"/>
+
+      <rect x="0" y="430" width="1600" height="470" fill="#3E9B4F"/>
+
+      <polygon points="690,430 910,430 1520,900 80,900" fill="url(#roadDay)"/>
+      <polygon points="690,430 699,430 114,900 80,900" fill="url(#stripesDay)"/>
+      <polygon points="901,430 910,430 1520,900 1486,900" fill="url(#stripesDay)"/>
+
+      <polygon points="699,430 706,430 132,900 112,900" fill="#F8FAFC"/>
+      <polygon points="894,430 901,430 1488,900 1468,900" fill="#F8FAFC"/>
+
+      <line x1="727" y1="430" x2="320" y2="900" stroke="#F8FAFC" stroke-width="7" stroke-dasharray="46 56" opacity="0.95"/>
+      <line x1="873" y1="430" x2="1280" y2="900" stroke="#F8FAFC" stroke-width="7" stroke-dasharray="46 56" opacity="0.95"/>
+
+      <rect x="0" y="396" width="1600" height="96" fill="url(#fogDay)"/>
+
+      <image href="mockup-assets/car-green.png"  x="930"  y="458" width="132" height="132"/>
+      <image href="mockup-assets/car-purple.png" x="509"  y="472" width="146" height="146"/>
+      <image href="mockup-assets/car-yellow.png" x="720"  y="487" width="159" height="159"/>
+      <image href="mockup-assets/car-red.png"    x="443"  y="507" width="177" height="177"/>
+      <image href="mockup-assets/car-blue.png"   x="1000" y="526" width="195" height="195"/>
+      <image href="mockup-assets/player-car.png" x="662"  y="615" width="276" height="276"/>
+    </svg>
+
+    <div class="vignette"></div>
+    <div class="hud">
+      <div class="hud-left">
+        <div class="hud-phase">Day 1</div>
+        <div class="hud-sub">Sunny</div>
+      </div>
+      <div class="hud-center">
+        <div class="hud-pass">Pass <b>150</b> <em>/ 200</em></div>
+        <div class="bar"><i style="width:75%"></i></div>
+        <div class="timebar"><i style="width:62%"></i></div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-speed">Speed <b>240</b> <u>km/h</u></div>
+        <div class="hud-gear">Gear 4</div>
+        <div class="hud-score">Score 001250</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="label night"><i></i> Noite <small>faróis, lanternas com glow, HUD âmbar</small></div>
+  <section class="scene night" aria-label="Mockup do cenário de noite">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="none" role="img">
+      <defs>
+        <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#050A14"/>
+          <stop offset="1" stop-color="#0B1A2E"/>
+        </linearGradient>
+        <radialGradient id="moonGlow">
+          <stop offset="0" stop-color="#DCE7FF" stop-opacity="0.55"/>
+          <stop offset="1" stop-color="#DCE7FF" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="roadNight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#232A37"/>
+          <stop offset="1" stop-color="#12161F"/>
+        </linearGradient>
+        <linearGradient id="fogNight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0B1A2E" stop-opacity="0"/>
+          <stop offset="0.5" stop-color="#173049" stop-opacity="0.55"/>
+          <stop offset="1" stop-color="#0B1A2E" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="stripesNight" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="22" height="44" fill="#8A6B12"/>
+          <rect x="22" width="22" height="44" fill="#12151B"/>
+        </pattern>
+        <radialGradient id="tailGlow">
+          <stop offset="0" stop-color="#FF3B30" stop-opacity="0.95"/>
+          <stop offset="0.45" stop-color="#FF2E2E" stop-opacity="0.55"/>
+          <stop offset="1" stop-color="#FF2E2E" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="warmPool">
+          <stop offset="0" stop-color="#FFF3C4" stop-opacity="0.22"/>
+          <stop offset="0.6" stop-color="#FFE9A8" stop-opacity="0.08"/>
+          <stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFF3C4" stop-opacity="0"/>
+          <stop offset="1" stop-color="#FFF3C4" stop-opacity="0.20"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1600" height="900" fill="url(#nightSky)"/>
+
+      <g fill="#ffffff">
+        <circle cx="120" cy="90" r="1.6" opacity="0.8"/><circle cx="210" cy="170" r="1.2" opacity="0.55"/>
+        <circle cx="330" cy="70" r="1.9" opacity="0.9"/><circle cx="420" cy="140" r="1.2" opacity="0.5"/>
+        <circle cx="520" cy="95" r="1.4" opacity="0.7"/><circle cx="610" cy="190" r="1.1" opacity="0.45"/>
+        <circle cx="700" cy="60" r="1.7" opacity="0.8"/><circle cx="790" cy="150" r="1.3" opacity="0.6"/>
+        <circle cx="880" cy="80" r="1.2" opacity="0.55"/><circle cx="980" cy="200" r="1.5" opacity="0.5"/>
+        <circle cx="1060" cy="110" r="1.2" opacity="0.6"/><circle cx="1140" cy="60" r="1.6" opacity="0.75"/>
+        <circle cx="1310" cy="100" r="1.3" opacity="0.55"/><circle cx="1390" cy="190" r="1.1" opacity="0.45"/>
+        <circle cx="1470" cy="90" r="1.8" opacity="0.8"/><circle cx="1540" cy="160" r="1.2" opacity="0.5"/>
+        <circle cx="60" cy="210" r="1.1" opacity="0.4"/><circle cx="640" cy="250" r="1" opacity="0.35"/>
+      </g>
+
+      <circle cx="1240" cy="140" r="96" fill="url(#moonGlow)"/>
+      <circle cx="1240" cy="140" r="42" fill="#DCE7FF"/>
+      <circle cx="1228" cy="128" r="8" fill="#C9D6EE" opacity="0.7"/>
+      <circle cx="1252" cy="156" r="5" fill="#C9D6EE" opacity="0.6"/>
+
+      <path d="M0,430 C150,340 300,330 460,380 C620,430 740,360 900,375 C1060,390 1180,335 1330,365 C1450,389 1540,355 1600,375 L1600,900 L0,900 Z" fill="#0A1526"/>
+      <path d="M0,440 C140,385 300,390 450,420 C600,450 720,395 880,410 C1040,425 1160,390 1310,402 C1440,412 1530,398 1600,408 L1600,900 L0,900 Z" fill="#08101C"/>
+      <path d="M0,460 C160,420 320,430 480,450 C640,470 760,420 920,435 C1080,450 1220,415 1380,430 C1490,440 1560,428 1600,435 L1600,900 L0,900 Z" fill="#060C16"/>
+
+      <rect x="0" y="430" width="1600" height="470" fill="#071019"/>
+
+      <polygon points="690,430 910,430 1520,900 80,900" fill="url(#roadNight)"/>
+      <polygon points="690,430 699,430 114,900 80,900" fill="url(#stripesNight)"/>
+      <polygon points="901,430 910,430 1520,900 1486,900" fill="url(#stripesNight)"/>
+
+      <polygon points="699,430 706,430 132,900 112,900" fill="#5C6675" opacity="0.75"/>
+      <polygon points="894,430 901,430 1488,900 1468,900" fill="#5C6675" opacity="0.75"/>
+
+      <line x1="727" y1="430" x2="320" y2="900" stroke="#8A93A0" stroke-width="7" stroke-dasharray="46 56" opacity="0.55"/>
+      <line x1="873" y1="430" x2="1280" y2="900" stroke="#8A93A0" stroke-width="7" stroke-dasharray="46 56" opacity="0.55"/>
+
+      <rect x="0" y="396" width="1600" height="96" fill="url(#fogNight)"/>
+
+      <g style="filter:brightness(0.70) saturate(0.9)">
+        <image href="mockup-assets/car-green.png"  x="930"  y="458" width="132" height="132"/>
+        <image href="mockup-assets/car-purple.png" x="509"  y="472" width="146" height="146"/>
+        <image href="mockup-assets/car-yellow.png" x="720"  y="487" width="159" height="159"/>
+        <image href="mockup-assets/car-red.png"    x="443"  y="507" width="177" height="177"/>
+        <image href="mockup-assets/car-blue.png"   x="1000" y="526" width="195" height="195"/>
+      </g>
+
+      <circle cx="967"  cy="570" r="21" fill="url(#tailGlow)"/>
+      <circle cx="1025" cy="570" r="21" fill="url(#tailGlow)"/>
+      <circle cx="550"  cy="596" r="23" fill="url(#tailGlow)"/>
+      <circle cx="614"  cy="596" r="23" fill="url(#tailGlow)"/>
+      <circle cx="764"  cy="622" r="25" fill="url(#tailGlow)"/>
+      <circle cx="834"  cy="622" r="25" fill="url(#tailGlow)"/>
+      <circle cx="492"  cy="657" r="28" fill="url(#tailGlow)"/>
+      <circle cx="570"  cy="657" r="28" fill="url(#tailGlow)"/>
+      <circle cx="1055" cy="692" r="31" fill="url(#tailGlow)"/>
+      <circle cx="1140" cy="692" r="31" fill="url(#tailGlow)"/>
+
+      <ellipse cx="800" cy="660" rx="380" ry="130" fill="url(#warmPool)"/>
+      <polygon points="700,620 676,620 500,452 612,450" fill="url(#beamGrad)"/>
+      <polygon points="900,620 924,620 1100,450 988,452" fill="url(#beamGrad)"/>
+
+      <image href="mockup-assets/player-car.png" x="662" y="615" width="276" height="276" style="filter:brightness(0.82)"/>
+    </svg>
+
+    <div class="vignette"></div>
+    <div class="hud">
+      <div class="hud-left">
+        <div class="hud-phase">Night 1</div>
+        <div class="hud-sub">Clear sky</div>
+      </div>
+      <div class="hud-center">
+        <div class="hud-pass">Pass <b>150</b> <em>/ 200</em></div>
+        <div class="bar"><i style="width:75%"></i></div>
+        <div class="timebar"><i style="width:72%"></i></div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-speed">Speed <b>235</b> <u>km/h</u></div>
+        <div class="hud-gear">Gear 4</div>
+        <div class="hud-score">Score 001250</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="label city"><i></i> Cidade — Dia 4 <small>subúrbio → centro, pôr do sol, janelas acesas</small></div>
+  <section class="scene city" aria-label="Mockup do bioma cidade do Dia 4">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="none" role="img">
+      <defs>
+        <linearGradient id="citySky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0E0A1C"/>
+          <stop offset="0.38" stop-color="#2E1B45"/>
+          <stop offset="0.66" stop-color="#6E2F4E"/>
+          <stop offset="0.86" stop-color="#C8613F"/>
+          <stop offset="1" stop-color="#FFB06A"/>
+        </linearGradient>
+        <radialGradient id="citySun">
+          <stop offset="0" stop-color="#FFE1B0" stop-opacity="0.9"/>
+          <stop offset="0.34" stop-color="#FF9B5A" stop-opacity="0.42"/>
+          <stop offset="1" stop-color="#FF9B5A" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="roadCity" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2B3140"/>
+          <stop offset="1" stop-color="#141821"/>
+        </linearGradient>
+        <linearGradient id="hazeCity" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#D9713F" stop-opacity="0"/>
+          <stop offset="0.45" stop-color="#E08A5A" stop-opacity="0.5"/>
+          <stop offset="1" stop-color="#E08A5A" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="stripesCity" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="22" height="44" fill="#9A6A18"/>
+          <rect x="22" width="22" height="44" fill="#151820"/>
+        </pattern>
+        <pattern id="winA" width="26" height="34" patternUnits="userSpaceOnUse">
+          <rect width="26" height="34" fill="#101827"/>
+          <rect x="5" y="6" width="14" height="18" fill="#FFC46B" opacity="0.92"/>
+        </pattern>
+        <pattern id="winB" width="26" height="34" patternUnits="userSpaceOnUse">
+          <rect width="26" height="34" fill="#0C1422"/>
+          <rect x="5" y="6" width="14" height="18" fill="#16233A"/>
+        </pattern>
+        <pattern id="winC" width="30" height="34" patternUnits="userSpaceOnUse">
+          <rect width="30" height="34" fill="#111A2B"/>
+          <rect x="4" y="6" width="9" height="16" fill="#FFC46B" opacity="0.9"/>
+          <rect x="17" y="6" width="9" height="16" fill="#1A2740"/>
+        </pattern>
+        <pattern id="winD" width="30" height="34" patternUnits="userSpaceOnUse">
+          <rect width="30" height="34" fill="#0E1626"/>
+          <rect x="4" y="6" width="9" height="16" fill="#1B2A42"/>
+          <rect x="17" y="6" width="9" height="16" fill="#FFD79A" opacity="0.85"/>
+        </pattern>
+        <radialGradient id="lampBulb">
+          <stop offset="0" stop-color="#FFF6DC" stop-opacity="1"/>
+          <stop offset="0.32" stop-color="#FFC46B" stop-opacity="0.8"/>
+          <stop offset="1" stop-color="#FFC46B" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="lampPool">
+          <stop offset="0" stop-color="#FFD79A" stop-opacity="0.28"/>
+          <stop offset="0.55" stop-color="#FFC46B" stop-opacity="0.11"/>
+          <stop offset="1" stop-color="#FFC46B" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="tailGlowCity">
+          <stop offset="0" stop-color="#FF3B30" stop-opacity="0.95"/>
+          <stop offset="0.45" stop-color="#FF2E2E" stop-opacity="0.5"/>
+          <stop offset="1" stop-color="#FF2E2E" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="warmPoolCity">
+          <stop offset="0" stop-color="#FFF3C4" stop-opacity="0.2"/>
+          <stop offset="0.6" stop-color="#FFE9A8" stop-opacity="0.07"/>
+          <stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="beamCity" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFF3C4" stop-opacity="0"/>
+          <stop offset="1" stop-color="#FFF3C4" stop-opacity="0.18"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1600" height="470" fill="url(#citySky)"/>
+      <circle cx="1080" cy="404" r="240" fill="url(#citySun)"/>
+      <circle cx="1080" cy="408" r="44" fill="#FFD9A0" opacity="0.95"/>
+      <g fill="#4E2647" opacity="0.5">
+        <ellipse cx="300" cy="176" rx="180" ry="15"/>
+        <ellipse cx="860" cy="132" rx="140" ry="11"/>
+        <ellipse cx="1240" cy="222" rx="200" ry="13"/>
+        <ellipse cx="620" cy="246" rx="120" ry="9"/>
+      </g>
+
+      <rect x="0" y="430" width="1600" height="470" fill="#16232C"/>
+
+      <g fill="#2C1B38">
+        <rect x="0"    y="340" width="80"  height="90"/>
+        <rect x="84"   y="384" width="64"  height="46"/>
+        <rect x="152"  y="320" width="54"  height="110"/>
+        <rect x="208"  y="362" width="90"  height="68"/>
+        <rect x="302"  y="300" width="46"  height="130"/>
+        <rect x="352"  y="352" width="70"  height="78"/>
+        <rect x="426"  y="326" width="58"  height="104"/>
+        <rect x="488"  y="372" width="84"  height="58"/>
+        <rect x="576"  y="344" width="52"  height="86"/>
+        <rect x="632"  y="392" width="58"  height="38"/>
+        <rect x="950"  y="388" width="64"  height="42"/>
+        <rect x="1018" y="350" width="58"  height="80"/>
+        <rect x="1080" y="374" width="78"  height="56"/>
+        <rect x="1162" y="316" width="60"  height="114"/>
+        <rect x="1226" y="356" width="54"  height="74"/>
+        <rect x="1284" y="330" width="44"  height="100"/>
+        <rect x="1332" y="378" width="72"  height="52"/>
+        <rect x="1408" y="344" width="58"  height="86"/>
+        <rect x="1470" y="308" width="62"  height="122"/>
+        <rect x="1536" y="362" width="64"  height="68"/>
+      </g>
+      <g fill="#FFC46B" opacity="0.5">
+        <rect x="24"  y="360" width="5" height="6"/><rect x="48" y="378" width="5" height="6"/>
+        <rect x="166" y="344" width="5" height="6"/><rect x="182" y="366" width="5" height="6"/>
+        <rect x="224" y="386" width="5" height="6"/><rect x="256" y="404" width="5" height="6"/>
+        <rect x="314" y="330" width="5" height="6"/><rect x="330" y="356" width="5" height="6"/>
+        <rect x="368" y="372" width="5" height="6"/><rect x="398" y="392" width="5" height="6"/>
+        <rect x="440" y="348" width="5" height="6"/><rect x="458" y="370" width="5" height="6"/>
+        <rect x="504" y="392" width="5" height="6"/><rect x="540" y="408" width="5" height="6"/>
+        <rect x="588" y="364" width="5" height="6"/><rect x="604" y="386" width="5" height="6"/>
+        <rect x="1030" y="370" width="5" height="6"/><rect x="1048" y="392" width="5" height="6"/>
+        <rect x="1094" y="394" width="5" height="6"/><rect x="1128" y="408" width="5" height="6"/>
+        <rect x="1174" y="338" width="5" height="6"/><rect x="1192" y="360" width="5" height="6"/>
+        <rect x="1240" y="376" width="5" height="6"/><rect x="1258" y="398" width="5" height="6"/>
+        <rect x="1296" y="350" width="5" height="6"/><rect x="1312" y="374" width="5" height="6"/>
+        <rect x="1348" y="398" width="5" height="6"/><rect x="1384" y="408" width="5" height="6"/>
+        <rect x="1420" y="364" width="5" height="6"/><rect x="1440" y="386" width="5" height="6"/>
+        <rect x="1484" y="328" width="5" height="6"/><rect x="1502" y="352" width="5" height="6"/>
+        <rect x="1552" y="384" width="5" height="6"/><rect x="1570" y="404" width="5" height="6"/>
+      </g>
+
+      <rect x="150" y="470" width="190" height="95"  fill="url(#winC)"/>
+      <rect x="60"  y="500" width="250" height="140" fill="url(#winA)"/>
+      <rect x="0"   y="560" width="230" height="200" fill="url(#winB)"/>
+      <rect x="150" y="470" width="190" height="8"   fill="#0A1018"/>
+      <rect x="60"  y="500" width="250" height="9"   fill="#0A1018"/>
+      <rect x="0"   y="560" width="230" height="10"  fill="#0A1018"/>
+      <rect x="60"  y="614" width="250" height="26"  fill="#0B1420"/>
+      <rect x="0"   y="734" width="230" height="26"  fill="#0B1420"/>
+      <rect x="72"  y="620" width="70" height="14"   fill="#FFC46B" opacity="0.7"/>
+      <rect x="160" y="620" width="44" height="14"   fill="#FFE1B0" opacity="0.55"/>
+      <rect x="18"  y="740" width="64" height="14"   fill="#FFC46B" opacity="0.65"/>
+      <rect x="150" y="558" width="190" height="10"  fill="#2A3544"/>
+      <rect x="60"  y="632" width="250" height="11"  fill="#2A3544"/>
+      <rect x="0"   y="752" width="230" height="12"  fill="#2A3544"/>
+      <rect x="60"  y="632" width="250" height="3"   fill="#46586E"/>
+      <rect x="0"   y="752" width="230" height="3"   fill="#46586E"/>
+
+      <rect x="1140" y="474" width="220" height="86"  fill="url(#winD)"/>
+      <rect x="1240" y="486" width="240" height="144" fill="url(#winA)"/>
+      <rect x="1360" y="520" width="240" height="230" fill="url(#winC)"/>
+      <rect x="1140" y="474" width="220" height="8"   fill="#0A1018"/>
+      <rect x="1240" y="486" width="240" height="9"   fill="#0A1018"/>
+      <rect x="1360" y="520" width="240" height="10"  fill="#0A1018"/>
+      <rect x="1240" y="604" width="240" height="26"  fill="#0B1420"/>
+      <rect x="1360" y="724" width="240" height="26"  fill="#0B1420"/>
+      <rect x="1252" y="610" width="72" height="14"   fill="#FFC46B" opacity="0.7"/>
+      <rect x="1340" y="610" width="48" height="14"   fill="#FFE1B0" opacity="0.55"/>
+      <rect x="1378" y="730" width="66" height="14"   fill="#FFC46B" opacity="0.65"/>
+      <rect x="1140" y="552" width="220" height="9"   fill="#2A3544"/>
+      <rect x="1240" y="622" width="240" height="11"  fill="#2A3544"/>
+      <rect x="1360" y="742" width="240" height="12"  fill="#2A3544"/>
+      <rect x="1240" y="622" width="240" height="3"   fill="#46586E"/>
+      <rect x="1360" y="742" width="240" height="3"   fill="#46586E"/>
+
+      <g>
+        <ellipse cx="296" cy="560" rx="46" ry="58" fill="#FF6B35" opacity="0.16"/>
+        <rect x="284" y="518" width="24" height="86" rx="3" fill="#101725" stroke="#FF6B35" stroke-width="2"/>
+        <text x="296" y="592" transform="rotate(-90 296 592)" fill="#FFD79A" font-family="'Barlow Condensed',Arial Narrow,sans-serif" font-style="italic" font-weight="800" font-size="15" letter-spacing="3" text-anchor="start">HOTEL</text>
+      </g>
+
+      <polygon points="690,430 648,430 -30,900 80,900" fill="#2A3544"/>
+      <polygon points="910,430 952,430 1630,900 1520,900" fill="#2A3544"/>
+      <polygon points="690,430 648,430 -30,900 80,900" fill="#1B2431" opacity="0.35"/>
+      <line x1="690" y1="430" x2="80" y2="900" stroke="#46586E" stroke-width="2" opacity="0.55"/>
+      <line x1="910" y1="430" x2="1520" y2="900" stroke="#46586E" stroke-width="2" opacity="0.55"/>
+
+      <g fill="#0A1018">
+        <rect x="1330" y="440" width="90"  height="34"/>
+        <rect x="1010" y="452" width="70"  height="22"/>
+        <rect x="300"  y="452" width="80"  height="22"/>
+      </g>
+      <g fill="#FFC46B" opacity="0.85">
+        <rect x="1340" y="452" width="26" height="8"/>
+        <rect x="1378" y="452" width="30" height="8"/>
+        <rect x="1022" y="460" width="22" height="7"/>
+        <rect x="1052" y="460" width="18" height="7"/>
+        <rect x="314"  y="460" width="24" height="7"/>
+        <rect x="348"  y="460" width="20" height="7"/>
+      </g>
+
+      <polygon points="690,430 910,430 1520,900 80,900" fill="url(#roadCity)"/>
+      <polygon points="690,430 699,430 114,900 80,900" fill="url(#stripesCity)"/>
+      <polygon points="901,430 910,430 1520,900 1486,900" fill="url(#stripesCity)"/>
+
+      <polygon points="699,430 706,430 132,900 112,900" fill="#C9D2DE" opacity="0.72"/>
+      <polygon points="894,430 901,430 1488,900 1468,900" fill="#C9D2DE" opacity="0.72"/>
+
+      <line x1="727" y1="430" x2="320" y2="900" stroke="#C9D2DE" stroke-width="7" stroke-dasharray="46 56" opacity="0.6"/>
+      <line x1="873" y1="430" x2="1280" y2="900" stroke="#C9D2DE" stroke-width="7" stroke-dasharray="46 56" opacity="0.6"/>
+
+      <ellipse cx="800" cy="446" rx="230" ry="26" fill="#FFB06A" opacity="0.18"/>
+      <rect x="0" y="396" width="1600" height="96" fill="url(#hazeCity)"/>
+
+      <g stroke="#0A1018" stroke-width="7" stroke-linecap="round" fill="none">
+        <path d="M470,560 L470,486 L500,486"/>
+        <path d="M330,680 L330,566 L365,566"/>
+        <path d="M1190,620 L1190,506 L1156,506"/>
+        <path d="M1355,760 L1355,596 L1319,596"/>
+      </g>
+      <g>
+        <circle cx="500"  cy="486" r="22" fill="url(#lampBulb)"/>
+        <circle cx="365"  cy="566" r="26" fill="url(#lampBulb)"/>
+        <circle cx="1156" cy="506" r="24" fill="url(#lampBulb)"/>
+        <circle cx="1319" cy="596" r="28" fill="url(#lampBulb)"/>
+      </g>
+      <ellipse cx="540"  cy="592"  rx="96"  ry="30" fill="url(#lampPool)"/>
+      <ellipse cx="440"  cy="716"  rx="120" ry="38" fill="url(#lampPool)"/>
+      <ellipse cx="1100" cy="652"  rx="108" ry="33" fill="url(#lampPool)"/>
+      <ellipse cx="1250" cy="800"  rx="132" ry="40" fill="url(#lampPool)"/>
+
+      <g style="filter:brightness(0.74) saturate(0.92)">
+        <image href="mockup-assets/car-green.png"  x="930"  y="458" width="132" height="132"/>
+        <image href="mockup-assets/car-purple.png" x="509"  y="472" width="146" height="146"/>
+        <image href="mockup-assets/car-yellow.png" x="720"  y="487" width="159" height="159"/>
+        <image href="mockup-assets/car-red.png"    x="443"  y="507" width="177" height="177"/>
+        <image href="mockup-assets/car-blue.png"   x="1000" y="526" width="195" height="195"/>
+      </g>
+
+      <circle cx="967"  cy="570" r="21" fill="url(#tailGlowCity)"/>
+      <circle cx="1025" cy="570" r="21" fill="url(#tailGlowCity)"/>
+      <circle cx="550"  cy="596" r="23" fill="url(#tailGlowCity)"/>
+      <circle cx="614"  cy="596" r="23" fill="url(#tailGlowCity)"/>
+      <circle cx="764"  cy="622" r="25" fill="url(#tailGlowCity)"/>
+      <circle cx="834"  cy="622" r="25" fill="url(#tailGlowCity)"/>
+      <circle cx="492"  cy="657" r="28" fill="url(#tailGlowCity)"/>
+      <circle cx="570"  cy="657" r="28" fill="url(#tailGlowCity)"/>
+      <circle cx="1055" cy="692" r="31" fill="url(#tailGlowCity)"/>
+      <circle cx="1140" cy="692" r="31" fill="url(#tailGlowCity)"/>
+
+      <ellipse cx="800" cy="660" rx="380" ry="130" fill="url(#warmPoolCity)"/>
+      <polygon points="700,620 676,620 500,452 612,450" fill="url(#beamCity)"/>
+      <polygon points="900,620 924,620 1100,450 988,452" fill="url(#beamCity)"/>
+
+      <image href="mockup-assets/player-car.png" x="662" y="615" width="276" height="276" style="filter:brightness(0.86)"/>
+    </svg>
+
+    <div class="vignette"></div>
+    <div class="hud">
+      <div class="hud-left">
+        <div class="hud-phase">Day 4</div>
+        <div class="hud-sub">City · dusk</div>
+      </div>
+      <div class="hud-center">
+        <div class="hud-pass">Pass <b>220</b> <em>/ 300</em></div>
+        <div class="bar"><i style="width:73%"></i></div>
+        <div class="timebar"><i style="width:58%"></i></div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-speed">Speed <b>240</b> <u>km/h</u></div>
+        <div class="hud-gear">Gear 5</div>
+        <div class="hud-score">Score 004820</div>
+      </div>
+    </div>
+  </section>
+  <p class="note"><b>Bioma cidade (Dia 4):</b> prédios só fora do corredor, a ≥ 12 m do acostamento; janelas acesas sem luz dinâmica; postes com pool aditivo no asfalto; skyline em silhueta atrás do fog. Nenhum letreiro com marca real. O trânsito colorido continua sendo o foco — os prédios são dessaturados de propósito.</p>
+
+  <footer>
+    <b>O que este mockup valida:</b> câmera baixa, horizonte a ~1/3, proporção do carro, três faixas legíveis, zebra no acostamento, paleta dia/noite/cidade, leitura do HUD e glow das lanternas.
+    <b>O que ele não é:</b> render do jogo — sem curvas reais, colinas 3D, prédios 3D, neve/neblina, bloom ou partículas. Esses entram na Fase 4 do plano.
+    <div class="swatches">
+      <span class="sw" style="background:#3AA0FF" title="#3AA0FF"></span>
+      <span class="sw" style="background:#6FCB7A" title="#6FCB7A"></span>
+      <span class="sw" style="background:#2F7D45" title="#2F7D45"></span>
+      <span class="sw" style="background:#5A6068" title="#5A6068"></span>
+      <span class="sw" style="background:#FFD23F" title="#FFD23F"></span>
+      <span class="sw" style="background:#FFB020" title="#FFB020"></span>
+      <span class="sw" style="background:#FF2E2E" title="#FF2E2E"></span>
+      <span class="sw" style="background:#FF6B35" title="Cidade: #FF6B35"></span>
+      <span class="sw" style="background:#FFC46B" title="Janelas: #FFC46B"></span>
+      <span class="sw" style="background:#2C1B38" title="Skyline: #2C1B38"></span>
+      <span class="sw" style="background:#050A14" title="#050A14"></span>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
