@@ -1,7 +1,7 @@
 # Endurance 25D — registro consolidado do projeto
 
-> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.1.4**.
-> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.1.4`
+> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.2.0**.
+> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.2.0`
 > Plano mestre original: `C:\Users\welld\.opencode\plan\PLAN_V1_MESTRE_enduro.md`
 
 ---
@@ -104,6 +104,7 @@ dist-builds/           artefatos de release (ignorado no git)
 13. **Pacote 1.1.2 — modo de velocidade e título centralizado:** opção Inércia / Segurar em Ajustes (persistida e aplicada à engine), menu do título centralizado no desktop com scrim simétrico, testes (18/18) e rebuild Web/Android/Windows.
 14. **Pacote 1.1.3 — dificuldade:** metas 150/220 e tráfego mais lento, reduzindo ~25–30% dos carros na tela; chips de ajuda passam a ler a tabela de dias; testes e rebuild Web/Android/Windows.
 15. **Pacote 1.1.4 — guardrail sólido:** o trilho passa a ser o limite lateral do carro (5,25 m), com raspão que zera o deslize lateral, perde 1,5% de velocidade a cada 0,45 s, faísca e tremor leve; teste dedicado (19/19) e rebuild Web/Android/Windows.
+16. **Pacote 1.2.0 — passe visual:** lanternas de freio, sombra esticada, squash de impacto, inclinação suavizada e poeira no acostamento; marcas de pneu e brilho molhado no asfalto; quarta camada de colinas, flores, postes, pássaros e neon na cidade; terceira linha de espuma, cintilância do sol e gaivotas no litoral; 19/19 testes e rebuild Web/Android/Windows.
 
 ## 6. Builds e artefatos
 
@@ -111,20 +112,20 @@ Pasta: `dist-builds/`
 
 | Arquivo | Tamanho |
 |---|---|
-| `Endurance-25D-1.1.4-debug.apk` | 6,60 MB |
-| `Endurance-25D-1.1.4-windows-x64.msi` | 3,69 MiB |
-| `Endurance-25D-1.1.4-windows-x64-setup.exe` | 2,69 MiB |
-| `Endurance-25D-1.1.4-windows-x64-portable.exe` | 10,0 MB |
+| `Endurance-25D-1.2.0-debug.apk` | 6,61 MB |
+| `Endurance-25D-1.2.0-windows-x64.msi` | 3,69 MiB |
+| `Endurance-25D-1.2.0-windows-x64-setup.exe` | 2,69 MiB |
+| `Endurance-25D-1.2.0-windows-x64-portable.exe` | 10,0 MB |
 | `SHA256SUMS.txt` | hashes SHA-256 |
 
-**SHA-256 (1.1.4):**
+**SHA-256 (1.2.0):**
 
 | Arquivo | SHA-256 |
 |---|---|
-| `Endurance-25D-1.1.4-debug.apk` | `3eb44bd2759bcaba59b69372dde0ffb5c209e2e0e011a1f30f007fed5b353cdf` |
-| `Endurance-25D-1.1.4-windows-x64.msi` | `d8bdb482f0629924cad5616dbd019e40c009ec68c5a2a14675dadb6ee51dd71c` |
-| `Endurance-25D-1.1.4-windows-x64-portable.exe` | `8feda3521bd81897a4b30c77dbb16637c898a73201bd32ada23c9cbfccd8cb79` |
-| `Endurance-25D-1.1.4-windows-x64-setup.exe` | `beacff0d9117ac28918a659271edb1be8d4e8a6c41eb8ccd5d794ccea2ecb429` |
+| `Endurance-25D-1.2.0-debug.apk` | `40b2ecb6a8cc382833e3e054717d6f39634a6c2b0592f9bf16aa1ff29c6da353` |
+| `Endurance-25D-1.2.0-windows-x64.msi` | `5f08f8c675e3eecdff667ee55e63b67162fab0a0096c372a02a59ec5f189a24f` |
+| `Endurance-25D-1.2.0-windows-x64-portable.exe` | `9cd1d4ad4728235f802d76839a8e1eda0500b5ff67173d1036cb4077d644c3e8` |
+| `Endurance-25D-1.2.0-windows-x64-setup.exe` | `95d63efda75578a5c5a807497d37fe5f2e4ce7912e36af26c1f54927289d59e2` |
 
 **Web/PWA:** `out/` (export estático). Servir com `node scripts/serve-out.mjs 3010`.
 **Android:** `npm run android:debug` (requer JDK 21 + SDK 36).
@@ -143,6 +144,7 @@ Pasta: `dist-builds/`
 - **Velocidade (1.1.2):** `SpeedMode` persistido em `Settings` (`coast` padrão / `hold`), aplicado via `engine.setSpeedMode`; UI em Ajustes → Velocidade (Inércia / Segurar). Teste dedicado na suíte.
 - **Dificuldade (1.1.3):** metas 150/220 e bandas de tráfego mais lentas; espaçamento ~27 m (D1) e ~20 m (D2–5), ~25–30% menos carros na tela.
 - **Guardrail (1.1.4):** limite lateral em `GUARDRAIL_LIMIT` (5,25 m), deslize lateral zerado no contato e raspão de 1,5% a cada 0,45 s, com faísca/tremor leve; teste dedicado garante que o carro não atravessa o trilho e volta à pista.
+- **Passe visual (1.2.0):** lanternas de freio, sombra esticada, squash de impacto, inclinação suavizada, poeira no acostamento, marcas de pneu, brilho molhado noturno, quarta camada de colinas, flores, postes, pássaros, neon na cidade, terceira linha de espuma, cintilância do sol e gaivotas.
 - **Auditoria de marca:** zero “enduro” em nomes/textos de `public/`, `src/` e nativos; classe interna `EnduranceEngine`.
 - Screenshots em `docs/screenshots/` (título e Dia 1 atualizados com o novo litoral).
 
@@ -164,7 +166,7 @@ Pasta: `dist-builds/`
 | Arquivo | Conteúdo |
 |---|---|
 | `README.md` | visão geral, controles, arquitetura, builds |
-| `CHANGELOG.md` | registro das versões 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.1.3 e 1.1.4 |
+| `CHANGELOG.md` | registro das versões 1.0.0 a 1.1.4 e 1.2.0 |
 | `docs/BUILD.md` | build web/Android/Windows e assinatura |
 | `docs/QA.md` | evidências de teste e limitações |
 | `docs/PROJECT-STATUS.md` | **este documento consolidado** |
@@ -178,4 +180,4 @@ Pasta: `dist-builds/`
 
 ---
 
-*Documento gerado para o fechamento do pacote 1.1.4. Última atualização: 2026-12-06.*
+*Documento gerado para o fechamento do pacote 1.2.0. Última atualização: 2026-12-06.*

@@ -126,7 +126,7 @@ $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
 npm run android:debug
 ```
 
-The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. The packaged build is copied to `dist-builds/Endurance-25D-1.1.4-debug.apk`.
+The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. The packaged build is copied to `dist-builds/Endurance-25D-1.2.0-debug.apk`.
 
 The native project is locked to `sensorLandscape`, immersive system bars, keep-screen-on, and the `#050A14` background. See [docs/BUILD.md](docs/BUILD.md) for release signing.
 
@@ -138,13 +138,13 @@ npm run desktop:build
 
 Artifacts:
 
-- `dist-builds/Endurance-25D-1.1.4-windows-x64.msi`
-- `dist-builds/Endurance-25D-1.1.4-windows-x64-setup.exe`
-- `dist-builds/Endurance-25D-1.1.4-windows-x64-portable.exe`
+- `dist-builds/Endurance-25D-1.2.0-windows-x64.msi`
+- `dist-builds/Endurance-25D-1.2.0-windows-x64-setup.exe`
+- `dist-builds/Endurance-25D-1.2.0-windows-x64-portable.exe`
 
 The Tauri window opens centered at 1280×800 (minimum 960×600) with the `com.endurance25d.hd` identifier. WebView2 is required; the installer bootstrapper downloads it if missing.
 
-## Toolchain used for V1.1.4
+## Toolchain used for V1.2.0
 
 - Node 26.1.0 / npm 12.0.2
 - Next.js 14.2.35, React 18.3.1, TypeScript 5.7

@@ -57,11 +57,62 @@ interface BuildingData {
   rot: number;
 }
 
+interface FlowerData {
+  ahead: number;
+  side: number;
+  lateral: number;
+  scale: number;
+  color: number;
+}
+
+const FLOWER_COLORS = ['#F2C94C', '#E86A92', '#F4F1E8', '#B98CF0', '#F08A4B'];
+
+interface BirdData {
+  ahead: number;
+  side: number;
+  height: number;
+  lateral: number;
+  phase: number;
+}
+
+const BIRDS: BirdData[] = Array.from({ length: 8 }, (_, i) => ({
+  ahead: i * 42 + 13,
+  side: i % 2 === 0 ? -1 : 1,
+  height: 13 + (i % 4) * 4.5,
+  lateral: 20 + (i % 3) * 14,
+  phase: i * 1.3,
+}));
+
+interface NeonData {
+  ahead: number;
+  side: number;
+  lateral: number;
+  height: number;
+  width: number;
+  heightPx: number;
+  color: string;
+  phase: number;
+}
+
+const NEON: NeonData[] = [
+  { ahead: 38, side: -1, lateral: 16, height: 12, width: 5.2, heightPx: 1.4, color: '#FF4FA3', phase: 0.3 },
+  { ahead: 74, side: 1, lateral: 19, height: 17, width: 4.2, heightPx: 2.2, color: '#4FD8FF', phase: 1.7 },
+  { ahead: 112, side: -1, lateral: 22, height: 9, width: 6.0, heightPx: 1.2, color: '#FFC24F', phase: 2.4 },
+  { ahead: 151, side: 1, lateral: 15, height: 14, width: 3.6, heightPx: 2.0, color: '#7CFF6B', phase: 3.1 },
+  { ahead: 188, side: -1, lateral: 25, height: 20, width: 5.6, heightPx: 1.6, color: '#FF6B4F', phase: 0.9 },
+  { ahead: 226, side: 1, lateral: 24, height: 11, width: 4.6, heightPx: 1.3, color: '#C77CFF', phase: 2.0 },
+  { ahead: 264, side: -1, lateral: 18, height: 16, width: 4.0, heightPx: 2.4, color: '#4FFFC2', phase: 1.2 },
+  { ahead: 305, side: 1, lateral: 21, height: 13, width: 5.0, heightPx: 1.5, color: '#FF4FA3', phase: 2.8 },
+];
+
 const LAYER_SPECS = [
+  { count: 18, lateral: [128, 196] as const, sx: [52, 92] as const, sy: [28, 50] as const, sz: [44, 82] as const, speed: 0.72 },
   { count: 22, lateral: [80, 140] as const, sx: [32, 60] as const, sy: [20, 40] as const, sz: [28, 58] as const, speed: 0.82 },
   { count: 26, lateral: [50, 88] as const, sx: [20, 36] as const, sy: [12, 26] as const, sz: [20, 42] as const, speed: 0.9 },
   { count: 32, lateral: [28, 50] as const, sx: [10, 18] as const, sy: [6, 15] as const, sz: [12, 24] as const, speed: 0.98 },
 ];
+/** Farthest layer uses the lightest hill colour, then mid, front, front. */
+const HILL_COLOR_INDEX = [0, 1, 2, 2];
 
 function makeData() {
   const rand = mulberry32(0xc0ffee);
@@ -125,7 +176,23 @@ function makeData() {
     });
   }
 
-  return { hillLayers, trees, bushes, rocks, buildings };
+  const flowers: FlowerData[] = [];
+  for (let i = 0; i < 90; i++) {
+    flowers.push({
+      ahead: rand() * WRAP,
+      side: i % 2 === 0 ? -1 : 1,
+      lateral: 7.4 + rand() * 6.5,
+      scale: 0.22 + rand() * 0.38,
+      color: Math.floor(rand() * FLOWER_COLORS.length),
+    });
+  }
+
+  const poles = Array.from({ length: 22 }, (_, i) => ({
+    ahead: (i / 22) * WRAP + rand() * 5,
+    side: -1,
+  }));
+
+  return { hillLayers, trees, bushes, rocks, buildings, flowers, poles };
 }
 
 function wrapAhead(ahead: number, distance: number): number {
@@ -148,6 +215,12 @@ export function Scenery() {
   const treesGroup = useRef<THREE.Group>(null);
   const cityGroup = useRef<THREE.Group>(null);
   const lampGroup = useRef<THREE.Group>(null);
+  const flowerMesh = useRef<THREE.InstancedMesh>(null);
+  const utilityPoleMesh = useRef<THREE.InstancedMesh>(null);
+  const utilityArmMesh = useRef<THREE.InstancedMesh>(null);
+  const birdGroup = useRef<THREE.Group>(null);
+  const neonGroup = useRef<THREE.Group>(null);
+  const neonMaterials = useRef<Array<THREE.MeshBasicMaterial | null>>([]);
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const lastBiome = useRef<string>('');
@@ -188,6 +261,10 @@ export function Scenery() {
   }, []);
 
   const lampTexture = useMemo(() => createGlowTexture('rgba(255,206,128,1)', 'rgba(255,160,60,0)'), []);
+  const neonTexture = useMemo(
+    () => createGlowTexture('rgba(255,255,255,0.95)', 'rgba(255,255,255,0)'),
+    []
+  );
   const lampMaterial = useMemo(
     () =>
       new THREE.SpriteMaterial({
@@ -223,7 +300,7 @@ export function Scenery() {
       if (!mesh) continue;
       const rand = mulberry32(100 + layer);
       for (let i = 0; i < data.hillLayers[layer].length; i++) {
-        color.set(biome.hills[layer]).offsetHSL(0, 0, (rand() - 0.5) * 0.07);
+        color.set(biome.hills[HILL_COLOR_INDEX[layer] ?? 0]).offsetHSL(0, 0, (rand() - 0.5) * 0.07);
         mesh.setColorAt(i, color);
       }
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -289,6 +366,9 @@ export function Scenery() {
       [bushMesh.current, data.bushes.length],
       [rockMesh.current, data.rocks.length],
       [buildingMesh.current, data.buildings.length],
+      [flowerMesh.current, data.flowers.length],
+      [utilityPoleMesh.current, data.poles.length],
+      [utilityArmMesh.current, data.poles.length],
     ] as const) {
       if (!mesh) continue;
       for (let i = 0; i < count; i++) {
@@ -296,13 +376,21 @@ export function Scenery() {
         mesh.setColorAt(i, new THREE.Color('#ffffff'));
       }
     }
+    if (flowerMesh.current) {
+      const color = new THREE.Color();
+      for (let i = 0; i < data.flowers.length; i++) {
+        flowerMesh.current.setColorAt(i, color.set(FLOWER_COLORS[data.flowers[i].color]));
+      }
+      if (flowerMesh.current.instanceColor) flowerMesh.current.instanceColor.needsUpdate = true;
+    }
   }, [data]);
 
-  useFrame(() => {
+  useFrame((state) => {
     const distance = sim.distance;
     const curve = sim.curve;
     const biome = biomeFor(sim.day, sim.mode);
     const inlandOnly = biome.hillSide === 'inland';
+    const time = state.clock.elapsedTime;
 
     if (biome.id !== lastBiome.current) {
       lastBiome.current = biome.id;
@@ -313,7 +401,7 @@ export function Scenery() {
       const mesh = hillMeshes.current[layer];
       if (!mesh) continue;
       const spec = LAYER_SPECS[layer];
-      const factor = 0.62 + layer * 0.16;
+      const factor = 0.58 + layer * 0.14;
       for (let i = 0; i < data.hillLayers[layer].length; i++) {
         const hill = data.hillLayers[layer][i];
         const ahead = wrapAhead(hill.ahead, distance * spec.speed);
@@ -424,6 +512,95 @@ export function Scenery() {
       buildingMesh.current.instanceMatrix.needsUpdate = true;
     }
 
+    // Wildflowers along the verge.
+    if (flowerMesh.current) {
+      for (let i = 0; i < data.flowers.length; i++) {
+        const flower = data.flowers[i];
+        const ahead = wrapAhead(flower.ahead, distance);
+        const hidden = inlandOnly && flower.side > 0;
+        dummy.position.set(
+          sideX(flower.side, flower.lateral, ahead, curve),
+          0.05,
+          -ahead
+        );
+        dummy.rotation.set(0, flower.ahead, 0);
+        dummy.scale.set(
+          hidden ? 0 : flower.scale,
+          hidden ? 0 : flower.scale * 1.5,
+          hidden ? 0 : flower.scale
+        );
+        dummy.updateMatrix();
+        flowerMesh.current.setMatrixAt(i, dummy.matrix);
+      }
+      flowerMesh.current.instanceMatrix.needsUpdate = true;
+    }
+
+    // Utility poles on the inland verge.
+    if (utilityPoleMesh.current) {
+      for (let i = 0; i < data.poles.length; i++) {
+        const pole = data.poles[i];
+        const ahead = wrapAhead(pole.ahead, distance);
+        const x = sideX(pole.side, 8.8, ahead, curve);
+        dummy.position.set(x, 3.6, -ahead);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        utilityPoleMesh.current.setMatrixAt(i, dummy.matrix);
+        if (utilityArmMesh.current) {
+          dummy.position.set(x, 6.6, -ahead);
+          dummy.updateMatrix();
+          utilityArmMesh.current.setMatrixAt(i, dummy.matrix);
+        }
+      }
+      utilityPoleMesh.current.instanceMatrix.needsUpdate = true;
+      if (utilityArmMesh.current) utilityArmMesh.current.instanceMatrix.needsUpdate = true;
+    }
+
+    // Distant birds with flapping wings.
+    if (birdGroup.current) {
+      birdGroup.current.visible = !sim.city;
+      for (let i = 0; i < BIRDS.length; i++) {
+        const bird = BIRDS[i];
+        const child = birdGroup.current.children[i] as THREE.Group | undefined;
+        if (!child) continue;
+        const ahead = wrapAhead(bird.ahead, distance * 0.55);
+        child.position.set(
+          sideX(bird.side, bird.lateral, ahead, curve, 0.5),
+          bird.height + Math.sin(time * 0.6 + bird.phase) * 0.6,
+          -ahead
+        );
+        const flap = Math.sin(time * 7 + bird.phase) * 0.6;
+        const left = child.children[0] as THREE.Group | undefined;
+        const right = child.children[1] as THREE.Group | undefined;
+        if (left) left.rotation.z = 0.3 + flap;
+        if (right) right.rotation.z = -0.3 - flap;
+      }
+    }
+
+    // City neon signs: soft flicker, strongest at night.
+    if (neonGroup.current) {
+      neonGroup.current.visible = sim.city;
+      const night = Math.max(0, Math.min(1, (sim.light - 0.55) / 0.9));
+      for (let i = 0; i < NEON.length; i++) {
+        const sign = NEON[i];
+        const child = neonGroup.current.children[i] as THREE.Mesh | undefined;
+        if (!child) continue;
+        const ahead = wrapAhead(sign.ahead, distance);
+        child.position.set(
+          sideX(sign.side, sign.lateral, ahead, curve),
+          sign.height,
+          -ahead
+        );
+        child.visible = ahead < 320;
+        const material = neonMaterials.current[i];
+        if (material) {
+          const flicker = 0.5 + 0.5 * Math.sin(time * 6 + sign.phase);
+          const dropout = Math.sin(time * 1.7 + sign.phase * 3) > 0.94 ? 0.2 : 1;
+          material.opacity = (0.35 + flicker * 0.45) * dropout * night;
+        }
+      }
+    }
+
     if (treesGroup.current) treesGroup.current.visible = !sim.city;
     if (cityGroup.current) cityGroup.current.visible = sim.city;
     if (lampGroup.current) {
@@ -505,6 +682,51 @@ export function Scenery() {
           <icosahedronGeometry args={[1, 0]} />
           <meshLambertMaterial flatShading />
         </instancedMesh>
+
+        <instancedMesh
+          ref={flowerMesh}
+          args={[undefined, undefined, data.flowers.length]}
+          frustumCulled={false}
+        >
+          <coneGeometry args={[1, 1, 5]} />
+          <meshLambertMaterial flatShading />
+        </instancedMesh>
+
+        <instancedMesh
+          ref={utilityPoleMesh}
+          args={[undefined, undefined, data.poles.length]}
+          frustumCulled={false}
+        >
+          <cylinderGeometry args={[0.08, 0.12, 7.2, 5]} />
+          <meshLambertMaterial color="#4A3B2E" flatShading />
+        </instancedMesh>
+        <instancedMesh
+          ref={utilityArmMesh}
+          args={[undefined, undefined, data.poles.length]}
+          frustumCulled={false}
+        >
+          <boxGeometry args={[1.7, 0.09, 0.09]} />
+          <meshLambertMaterial color="#4A3B2E" flatShading />
+        </instancedMesh>
+      </group>
+
+      <group ref={birdGroup}>
+        {BIRDS.map((bird, i) => (
+          <group key={i} position={[bird.side * bird.lateral, bird.height, -bird.ahead]}>
+            <group>
+              <mesh position={[-0.48, 0, 0]}>
+                <planeGeometry args={[0.95, 0.16]} />
+                <meshBasicMaterial color="#2A2F38" side={THREE.DoubleSide} transparent opacity={0.85} toneMapped={false} />
+              </mesh>
+            </group>
+            <group>
+              <mesh position={[0.48, 0, 0]}>
+                <planeGeometry args={[0.95, 0.16]} />
+                <meshBasicMaterial color="#2A2F38" side={THREE.DoubleSide} transparent opacity={0.85} toneMapped={false} />
+              </mesh>
+            </group>
+          </group>
+        ))}
       </group>
 
       <group ref={cityGroup}>
@@ -516,6 +738,27 @@ export function Scenery() {
           <boxGeometry args={[1, 1, 1]} />
           <meshBasicMaterial map={buildingTexture} fog toneMapped={false} />
         </instancedMesh>
+      </group>
+
+      <group ref={neonGroup}>
+        {NEON.map((sign, i) => (
+          <mesh key={i} position={[sign.side * sign.lateral, sign.height, -sign.ahead]}>
+            <planeGeometry args={[sign.width, sign.heightPx]} />
+            <meshBasicMaterial
+              ref={(node) => {
+                neonMaterials.current[i] = node;
+              }}
+              map={neonTexture}
+              color={sign.color}
+              transparent
+              opacity={0}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+              side={THREE.DoubleSide}
+              toneMapped={false}
+            />
+          </mesh>
+        ))}
       </group>
 
       <group ref={lampGroup}>

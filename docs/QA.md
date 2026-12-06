@@ -1,6 +1,6 @@
-# QA and release evidence — Endurance 25D 1.1.4
+# QA and release evidence — Endurance 25D 1.2.0
 
-This document records how the 1.1.4 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
+This document records how the 1.2.0 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
 
 ## Automated checks
 
@@ -21,6 +21,8 @@ Speed mode was verified by the new engine test: in `coast` the car bleeds speed 
 Title layout was measured at 1280×800 in the static build: the menu block is centred both axes (x≈484–795 of 1280, y≈159–641 of 800), the footer stays at the bottom and the page does not overflow.
 
 The guardrail test drives hard right at 200 km/h with an empty road and hold mode: the car never crosses `GUARDRAIL_LIMIT` (5.25 m), its speed drops by the scrape amount (still well above 150 km/h) and steering back returns it to the road.
+
+The 1.2.0 visual pass was checked in the static build at 1280×800: the title (centred menu, coast), Day 1 gameplay (beach, ocean, palms, umbrellas, guardrail, new hill layer) and the Day 4 city showcase (buildings, lamps, neon signs). The title/coast and city tabs reported an empty error console; the gameplay frame was checked visually. Particles, wear strips and neon are all instanced or single draw calls, so the passes stay cheap.
 
 Nominal 240 km/h headless results per day: **192 / 250 / 246 / 241 / 246 passes** against targets of 150 / 220 / 220 / 220 / 220 (128% / 114% / 112% / 110% / 112%). Spacing is ~27 m on Day 1 and ~20 m on Days 2–5, so the road carries roughly 25–30% fewer cars than in 1.1.2 while every day stays winnable.
 

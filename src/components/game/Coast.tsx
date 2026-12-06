@@ -146,6 +146,22 @@ const BOATS: BoatData[] = [
 
 const UMBRELLAS = 11;
 
+interface GullData {
+  ahead: number;
+  lateral: number;
+  height: number;
+  phase: number;
+}
+
+const GULLS: GullData[] = [
+  { ahead: 26, lateral: 24, height: 6.5, phase: 0.2 },
+  { ahead: 64, lateral: 38, height: 8.2, phase: 1.1 },
+  { ahead: 118, lateral: 30, height: 7.0, phase: 2.3 },
+  { ahead: 176, lateral: 46, height: 9.0, phase: 0.8 },
+  { ahead: 244, lateral: 34, height: 7.6, phase: 1.9 },
+  { ahead: 306, lateral: 52, height: 8.8, phase: 2.7 },
+];
+
 export function Coast() {
   const group = useRef<THREE.Group>(null);
   const boatGroup = useRef<THREE.Group>(null);
@@ -154,6 +170,8 @@ export function Coast() {
   const sunMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const foamMaterialA = useRef<THREE.MeshBasicMaterial>(null);
   const foamMaterialB = useRef<THREE.MeshBasicMaterial>(null);
+  const foamMaterialC = useRef<THREE.MeshBasicMaterial>(null);
+  const gullGroup = useRef<THREE.Group>(null);
 
   const beach = useMemo(() => buildRibbon(6, 8), []);
   const wetSand = useMemo(() => buildRibbon(2, 6), []);
@@ -163,6 +181,7 @@ export function Coast() {
   );
   const foamA = useMemo(() => buildRibbon(1, 4), []);
   const foamB = useMemo(() => buildRibbon(1, 5), []);
+  const foamC = useMemo(() => buildRibbon(1, 7), []);
 
   const sandTexture = useMemo(() => createSandTexture(), []);
   const waterTexture = useMemo(() => createWaterTexture(), []);
@@ -170,6 +189,11 @@ export function Coast() {
   const foamTextureB = useMemo(() => {
     const texture = createFoamTexture();
     texture.offset.set(0.31, 0.57);
+    return texture;
+  }, []);
+  const foamTextureC = useMemo(() => {
+    const texture = createFoamTexture();
+    texture.offset.set(0.63, 0.12);
     return texture;
   }, []);
   const sunTexture = useMemo(() => createSunPathTexture(), []);
@@ -261,6 +285,7 @@ export function Coast() {
     updateRibbon(ocean, curve, coastSign * BEACH_OUTER, coastSign * OCEAN_OUTER, -0.04, -0.04);
     updateRibbon(foamA, curve, coastSign * (BEACH_OUTER - 1.1), coastSign * (BEACH_OUTER + 0.9), -0.03, -0.034);
     updateRibbon(foamB, curve, coastSign * (BEACH_OUTER + 4.2), coastSign * (BEACH_OUTER + 5.4), -0.036, -0.039);
+    updateRibbon(foamC, curve, coastSign * (BEACH_OUTER + 11.5), coastSign * (BEACH_OUTER + 12.7), -0.038, -0.041);
 
     sandTexture.offset.y = (distance / 8) % 1;
     waterTexture.offset.y = (distance / 16) % 1;
@@ -269,12 +294,17 @@ export function Coast() {
     foamTexture.offset.x = time * 0.012;
     foamTextureB.offset.y = (distance / 5 + 0.4) % 1;
     foamTextureB.offset.x = 0.37 + time * 0.008;
+    foamTextureC.offset.y = (distance / 7 + 0.7) % 1;
+    foamTextureC.offset.x = 0.63 + time * 0.005;
 
     if (foamMaterialA.current) {
       foamMaterialA.current.opacity = 0.55 + Math.sin(time * 1.6) * 0.14;
     }
     if (foamMaterialB.current) {
       foamMaterialB.current.opacity = 0.22 + Math.sin(time * 1.1 + 1.7) * 0.1;
+    }
+    if (foamMaterialC.current) {
+      foamMaterialC.current.opacity = 0.12 + Math.sin(time * 0.8 + 3.1) * 0.05;
     }
 
     // Lighthouse on the shore, just off the sand.
@@ -288,6 +318,27 @@ export function Coast() {
     if (sunPath.current && sunMaterial.current) {
       sunPath.current.position.set(coastSign * (BEACH_OUTER + 30), 0.06, -130);
       sunMaterial.current.opacity = Math.max(0, 1 - Math.min(1, light)) * 0.34;
+      sunTexture.offset.y = (time * 0.015) % 1;
+      sunTexture.offset.x = Math.sin(time * 0.25) * 0.08;
+    }
+
+    // Seagulls circling over the sand.
+    if (gullGroup.current) {
+      for (let i = 0; i < GULLS.length; i++) {
+        const gull = GULLS[i];
+        const child = gullGroup.current.children[i] as THREE.Group | undefined;
+        if (!child) continue;
+        const ahead = wrapAhead(gull.ahead, distance * 0.85);
+        const x =
+          coastSign * gull.lateral +
+          curveOffset(curve, Math.min(DRAW_DISTANCE, ahead)) * 0.7;
+        child.position.set(x, gull.height + Math.sin(time * 0.7 + gull.phase) * 0.5, -ahead);
+        const flap = Math.sin(time * 6 + gull.phase) * 0.55;
+        const left = child.children[0] as THREE.Group | undefined;
+        const right = child.children[1] as THREE.Group | undefined;
+        if (left) left.rotation.z = 0.25 + flap;
+        if (right) right.rotation.z = -0.25 - flap;
+      }
     }
 
     // Sailboats drift along the water.
@@ -424,6 +475,37 @@ export function Coast() {
           toneMapped={false}
         />
       </mesh>
+
+      <mesh geometry={foamC.geometry} frustumCulled={false}>
+        <meshBasicMaterial
+          ref={foamMaterialC}
+          map={foamTextureC}
+          color="#F4FCFF"
+          transparent
+          opacity={0.15}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+
+      <group ref={gullGroup}>
+        {GULLS.map((gull, i) => (
+          <group key={i} position={[gull.lateral, gull.height, -gull.ahead]}>
+            <group>
+              <mesh position={[-0.42, 0, 0]}>
+                <planeGeometry args={[0.85, 0.14]} />
+                <meshBasicMaterial color="#F4F7FA" side={THREE.DoubleSide} transparent opacity={0.9} toneMapped={false} />
+              </mesh>
+            </group>
+            <group>
+              <mesh position={[0.42, 0, 0]}>
+                <planeGeometry args={[0.85, 0.14]} />
+                <meshBasicMaterial color="#F4F7FA" side={THREE.DoubleSide} transparent opacity={0.9} toneMapped={false} />
+              </mesh>
+            </group>
+          </group>
+        ))}
+      </group>
 
       <mesh ref={sunPath} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[12, 175]} />

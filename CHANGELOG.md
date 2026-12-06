@@ -1,6 +1,32 @@
 # Changelog
 
-All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, and V1.1.3 eases the difficulty.
+All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid and V1.2.0 is the visual-polish pass.
+
+## [1.2.0] — 2026-12-06
+
+### Added
+
+- **Car feedback:** brake lights that light up while braking (also by day), a contact shadow that stretches with speed, a short squash on impact, and smoothed steering lean.
+- **Dust and sand kicked up** from the shoulder when driving off the asphalt, tinted by the biome (sand on the coast, snow in the storm, ground colour elsewhere).
+- **Road surface detail:** wheel-wear tracks inside each lane and a wet sheen that fades in at dusk/night.
+- **Scenery variety:** a fourth, farther hill layer, wildflowers along the verge, utility poles on the inland side, flapping birds, and animated neon signs in the city.
+- **Coast detail:** a third distant foam line, a shimmering sun path on the water, and flapping seagulls over the beach.
+
+### Changed
+
+- Hill parallax factors rebalanced for the extra layer; each layer keeps its own colour from the biome palette.
+- The city neon flickers softly and only shows at dusk/night.
+
+### Verification
+
+- `npx tsc --noEmit` — clean.
+- `npm test` — **19/19** tests passed.
+- `npm run android:debug` and `npm run desktop:build` rebuilt the 1.2.0 artifacts.
+- Renders checked at 1280×800 for Day 1 (coast), Day 4 (city neon) and the title.
+
+### Artifacts
+
+See `dist-builds/SHA256SUMS.txt` for the 1.2.0 hashes.
 
 ## [1.1.4] — 2026-12-06
 
