@@ -1,7 +1,7 @@
 # Endurance 25D — registro consolidado do projeto
 
-> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.1.3**.
-> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.1.3`
+> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.1.4**.
+> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.1.4`
 > Plano mestre original: `C:\Users\welld\.opencode\plan\PLAN_V1_MESTRE_enduro.md`
 
 ---
@@ -103,6 +103,7 @@ dist-builds/           artefatos de release (ignorado no git)
 12. **Pacote 1.1.1 — esquema de teclado:** opção WASD / Direcionais / Híbrido em Ajustes, persistida e aplicada ao vivo; textos de ajuda e docs atualizados; rebuild Web/Android/Windows.
 13. **Pacote 1.1.2 — modo de velocidade e título centralizado:** opção Inércia / Segurar em Ajustes (persistida e aplicada à engine), menu do título centralizado no desktop com scrim simétrico, testes (18/18) e rebuild Web/Android/Windows.
 14. **Pacote 1.1.3 — dificuldade:** metas 150/220 e tráfego mais lento, reduzindo ~25–30% dos carros na tela; chips de ajuda passam a ler a tabela de dias; testes e rebuild Web/Android/Windows.
+15. **Pacote 1.1.4 — guardrail sólido:** o trilho passa a ser o limite lateral do carro (5,25 m), com raspão que zera o deslize lateral, perde 1,5% de velocidade a cada 0,45 s, faísca e tremor leve; teste dedicado (19/19) e rebuild Web/Android/Windows.
 
 ## 6. Builds e artefatos
 
@@ -110,20 +111,20 @@ Pasta: `dist-builds/`
 
 | Arquivo | Tamanho |
 |---|---|
-| `Endurance-25D-1.1.3-debug.apk` | 6,60 MB |
-| `Endurance-25D-1.1.3-windows-x64.msi` | 3,69 MiB |
-| `Endurance-25D-1.1.3-windows-x64-setup.exe` | 2,69 MiB |
-| `Endurance-25D-1.1.3-windows-x64-portable.exe` | 10,0 MB |
+| `Endurance-25D-1.1.4-debug.apk` | 6,60 MB |
+| `Endurance-25D-1.1.4-windows-x64.msi` | 3,69 MiB |
+| `Endurance-25D-1.1.4-windows-x64-setup.exe` | 2,69 MiB |
+| `Endurance-25D-1.1.4-windows-x64-portable.exe` | 10,0 MB |
 | `SHA256SUMS.txt` | hashes SHA-256 |
 
-**SHA-256 (1.1.3):**
+**SHA-256 (1.1.4):**
 
 | Arquivo | SHA-256 |
 |---|---|
-| `Endurance-25D-1.1.3-debug.apk` | `dd259cf5c6fa8d53185910f3e9a085c0a0fbba82c5916ea9c631643b19ea3bb7` |
-| `Endurance-25D-1.1.3-windows-x64.msi` | `7fee97df9ff4159c3a848af5f637b2c23d49c9dea523ce30a74084a21661298c` |
-| `Endurance-25D-1.1.3-windows-x64-portable.exe` | `8ebb84e61046ff260ca83006ddfe113bc5457d50c6a32de886f6e6ecd22fc165` |
-| `Endurance-25D-1.1.3-windows-x64-setup.exe` | `03f73d79551023b2a2bb07f3618385f448752731b4530e11471fd1430c0dbdfd` |
+| `Endurance-25D-1.1.4-debug.apk` | `3eb44bd2759bcaba59b69372dde0ffb5c209e2e0e011a1f30f007fed5b353cdf` |
+| `Endurance-25D-1.1.4-windows-x64.msi` | `d8bdb482f0629924cad5616dbd019e40c009ec68c5a2a14675dadb6ee51dd71c` |
+| `Endurance-25D-1.1.4-windows-x64-portable.exe` | `8feda3521bd81897a4b30c77dbb16637c898a73201bd32ada23c9cbfccd8cb79` |
+| `Endurance-25D-1.1.4-windows-x64-setup.exe` | `beacff0d9117ac28918a659271edb1be8d4e8a6c41eb8ccd5d794ccea2ecb429` |
 
 **Web/PWA:** `out/` (export estático). Servir com `node scripts/serve-out.mjs 3010`.
 **Android:** `npm run android:debug` (requer JDK 21 + SDK 36).
@@ -131,7 +132,7 @@ Pasta: `dist-builds/`
 
 ## 7. Verificação (evidências)
 
-- `npm test` → **18/18** testes.
+- `npm test` → **19/19** testes.
 - `npx tsc --noEmit` → limpo.
 - `npm run build` → export estático, First Load JS **109 kB**.
 - Passes a 240 km/h: **192 / 250 / 246 / 241 / 246** (metas 150/220/220/220/220; 128% / 114% / 112% / 110% / 112%).
@@ -141,6 +142,7 @@ Pasta: `dist-builds/`
 - **Teclado (1.1.1):** `KeyScheme` persistido em `Settings`, aplicado via `input.setKeyScheme`; UI em Ajustes → Teclado (WASD / Direcionais / Híbrido).
 - **Velocidade (1.1.2):** `SpeedMode` persistido em `Settings` (`coast` padrão / `hold`), aplicado via `engine.setSpeedMode`; UI em Ajustes → Velocidade (Inércia / Segurar). Teste dedicado na suíte.
 - **Dificuldade (1.1.3):** metas 150/220 e bandas de tráfego mais lentas; espaçamento ~27 m (D1) e ~20 m (D2–5), ~25–30% menos carros na tela.
+- **Guardrail (1.1.4):** limite lateral em `GUARDRAIL_LIMIT` (5,25 m), deslize lateral zerado no contato e raspão de 1,5% a cada 0,45 s, com faísca/tremor leve; teste dedicado garante que o carro não atravessa o trilho e volta à pista.
 - **Auditoria de marca:** zero “enduro” em nomes/textos de `public/`, `src/` e nativos; classe interna `EnduranceEngine`.
 - Screenshots em `docs/screenshots/` (título e Dia 1 atualizados com o novo litoral).
 
@@ -162,7 +164,7 @@ Pasta: `dist-builds/`
 | Arquivo | Conteúdo |
 |---|---|
 | `README.md` | visão geral, controles, arquitetura, builds |
-| `CHANGELOG.md` | registro das versões 1.0.0, 1.1.0, 1.1.1, 1.1.2 e 1.1.3 |
+| `CHANGELOG.md` | registro das versões 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.1.3 e 1.1.4 |
 | `docs/BUILD.md` | build web/Android/Windows e assinatura |
 | `docs/QA.md` | evidências de teste e limitações |
 | `docs/PROJECT-STATUS.md` | **este documento consolidado** |
@@ -176,4 +178,4 @@ Pasta: `dist-builds/`
 
 ---
 
-*Documento gerado para o fechamento do pacote 1.1.3. Última atualização: 2026-12-06.*
+*Documento gerado para o fechamento do pacote 1.1.4. Última atualização: 2026-12-06.*

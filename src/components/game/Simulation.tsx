@@ -38,6 +38,13 @@ export function Simulation() {
           fx.sparkX = sim.playerX;
           fx.sparkZ = 0;
           break;
+        case 'scrape':
+          sound.playCollision(0.2);
+          fx.shake = Math.max(fx.shake, 0.12);
+          fx.spark = 1;
+          fx.sparkX = sim.playerX;
+          fx.sparkZ = 0;
+          break;
         case 'countdown':
           sound.playCountdown(event.value ?? 1);
           break;

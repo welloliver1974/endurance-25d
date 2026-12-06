@@ -2,6 +2,23 @@
 
 All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, and V1.1.3 eases the difficulty.
 
+## [1.1.4] — 2026-12-06
+
+### Fixed
+
+- **The guardrail now holds the car.** The rail was previously decorative: the car drove through it and stopped at an invisible wall 9 m from the centre. The lateral limit is now the rail itself (`GUARDRAIL_LIMIT = 6.15 − 0.9 = 5.25 m`), with the outward slide cancelled on contact.
+- Contact scrapes a small amount of speed (`GUARDRAIL_SCRAPE_KEEP = 0.985`) with a 0.45 s cooldown, plus a light spark, shake and thud. The painted shoulder (5.0–5.25 m) is still reachable, so the shoulder speed cap remains meaningful.
+
+### Verification
+
+- `npx tsc --noEmit` — clean.
+- `npm test` — **19/19** tests passed, including a new guardrail test (car never crosses the rail, speed drops a little, steering back works).
+- `npm run android:debug` and `npm run desktop:build` rebuilt the artifacts.
+
+### Artifacts
+
+See `dist-builds/SHA256SUMS.txt` for the 1.1.4 hashes.
+
 ## [1.1.3] — 2026-12-06
 
 ### Changed

@@ -1,12 +1,12 @@
-# QA and release evidence — Endurance 25D 1.1.3
+# QA and release evidence — Endurance 25D 1.1.4
 
-This document records how the 1.1.3 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
+This document records how the 1.1.4 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
 
 ## Automated checks
 
 | Check | Command | Result |
 |---|---|---|
-| Deterministic engine + traffic suite | `npm test` | **18/18 passed** |
+| Deterministic engine + traffic suite | `npm test` | **19/19 passed** |
 | TypeScript | `npx tsc --noEmit` | clean, no diagnostics |
 | Static web export | `npm run build` | success, `out/`, First Load JS **109 kB** |
 | Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.60 MB |
@@ -19,6 +19,8 @@ Keyboard gating was verified deterministically in Node for all three schemes (WA
 Speed mode was verified by the new engine test: in `coast` the car bleeds speed with no pedal held; in `hold` it keeps the speed after accelerating, after releasing, and after braking. The Settings control and the persisted `speedMode` value were checked in the static web build.
 
 Title layout was measured at 1280×800 in the static build: the menu block is centred both axes (x≈484–795 of 1280, y≈159–641 of 800), the footer stays at the bottom and the page does not overflow.
+
+The guardrail test drives hard right at 200 km/h with an empty road and hold mode: the car never crosses `GUARDRAIL_LIMIT` (5.25 m), its speed drops by the scrape amount (still well above 150 km/h) and steering back returns it to the road.
 
 Nominal 240 km/h headless results per day: **192 / 250 / 246 / 241 / 246 passes** against targets of 150 / 220 / 220 / 220 / 220 (128% / 114% / 112% / 110% / 112%). Spacing is ~27 m on Day 1 and ~20 m on Days 2–5, so the road carries roughly 25–30% fewer cars than in 1.1.2 while every day stays winnable.
 

@@ -54,6 +54,7 @@ export type GameEventType =
   | 'go'
   | 'pass'
   | 'collision'
+  | 'scrape'
   | 'offroad_start'
   | 'offroad_end'
   | 'low_time'

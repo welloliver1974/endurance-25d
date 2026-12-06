@@ -18,6 +18,15 @@ export const PLAYER_HALF_WIDTH = 0.9;
 export const OPPONENT_HALF_WIDTH = 1.0;
 export const CAR_HALF_LENGTH = 2.0;
 
+/** Outer edge of the painted shoulder, where the guardrail stands. */
+export const GUARDRAIL_EDGE = ROAD_HALF_WIDTH + 1.15;
+/** Lateral limit for the car centre: the rail minus the car's collision half width. */
+export const GUARDRAIL_LIMIT = GUARDRAIL_EDGE - PLAYER_HALF_WIDTH;
+/** Speed kept after scraping the guardrail. */
+export const GUARDRAIL_SCRAPE_KEEP = 0.985;
+/** Minimum seconds between two scrape penalties. */
+export const GUARDRAIL_SCRAPE_COOLDOWN = 0.45;
+
 export const STEER_RATE = 9.2;
 export const CENTRIFUGAL_FORCE = 5.0;
 export const CURVE_STRENGTH = 28;

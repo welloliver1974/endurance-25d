@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { DRAW_DISTANCE, ROAD_HALF_WIDTH } from '@/game/constants';
+import { DRAW_DISTANCE, GUARDRAIL_EDGE, ROAD_HALF_WIDTH } from '@/game/constants';
 import { biomeFor } from '@/game/biomes';
 import { curveOffset } from '@/game/road';
 import {
@@ -20,7 +20,7 @@ const BEHIND = 12;
 const SPAN = ROWS * ROW_LENGTH;
 const WRAP = 360;
 const GATE_AHEAD = 26;
-const EDGE = ROAD_HALF_WIDTH + 1.15;
+const EDGE = GUARDRAIL_EDGE;
 const POST_GAP = 5;
 const POSTS_PER_SIDE = Math.ceil(SPAN / POST_GAP);
 

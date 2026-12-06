@@ -7,6 +7,9 @@ import {
   DAY_CLEAR_BONUS,
   FIXED_DT,
   GEAR_RANGES,
+  GUARDRAIL_LIMIT,
+  GUARDRAIL_SCRAPE_COOLDOWN,
+  GUARDRAIL_SCRAPE_KEEP,
   ICE_GRIP,
   LANE_X,
   LOW_TIME_SECONDS,
@@ -102,6 +105,7 @@ export class EnduranceEngine {
 
   private accumulator = 0;
   private collisionCooldown = 0;
+  private railCooldown = 0;
   private rng: () => number = mulberry32(1);
   private events: GameEvent[] = [];
   private lowTimeSecond = 0;
@@ -193,6 +197,7 @@ export class EnduranceEngine {
     this.distance = 0;
     this.accumulator = 0;
     this.collisionCooldown = 0;
+    this.railCooldown = 0;
     this.lowTimeSecond = 0;
     this.topSpeed = ROLLING_START_KMH;
     this.lastCountdown = 4;
@@ -346,11 +351,30 @@ export class EnduranceEngine {
       CENTRIFUGAL_FORCE *
       (1.15 - grip * 0.5);
     this.playerVelX += (steer + centrifugal - this.playerVelX) * Math.min(1, dt * 10 * grip);
-    this.playerX = clamp(
-      this.playerX + this.playerVelX * dt,
-      -(ROAD_HALF_WIDTH + 4),
-      ROAD_HALF_WIDTH + 4
-    );
+    this.playerX += this.playerVelX * dt;
+
+    // Guardrail: the car cannot leave the road past the rail. Contact kills
+    // the outward slide and scrapes a little speed (with a short cooldown).
+    this.railCooldown = Math.max(0, this.railCooldown - dt);
+    let scraped = false;
+    if (this.playerX > GUARDRAIL_LIMIT) {
+      this.playerX = GUARDRAIL_LIMIT;
+      if (this.playerVelX > 0) {
+        this.playerVelX = 0;
+        scraped = true;
+      }
+    } else if (this.playerX < -GUARDRAIL_LIMIT) {
+      this.playerX = -GUARDRAIL_LIMIT;
+      if (this.playerVelX < 0) {
+        this.playerVelX = 0;
+        scraped = true;
+      }
+    }
+    if (scraped && this.railCooldown <= 0) {
+      this.railCooldown = GUARDRAIL_SCRAPE_COOLDOWN;
+      this.speedKmh = Math.max(0, this.speedKmh * GUARDRAIL_SCRAPE_KEEP);
+      this.push({ type: 'scrape', value: Math.min(1, this.speedKmh / MAX_SPEED_KMH) });
+    }
 
     this.distance += (this.speedKmh / 3.6) * dt;
     this.topSpeed = Math.max(this.topSpeed, this.speedKmh);

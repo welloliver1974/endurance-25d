@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {
   CAR_HALF_LENGTH,
   DRAW_DISTANCE,
+  GUARDRAIL_LIMIT,
   LANE_WINDOW,
   MAX_SPEED_KMH,
   MIN_SPACING,
@@ -203,6 +204,29 @@ test('speed mode: coast bleeds speed, hold keeps it', () => {
   assert.ok(braked < faster, 'brake lowers speed');
   step(0.6, idle);
   assert.equal(engine.speedKmh, braked, 'hold keeps the braked speed');
+});
+
+test('the guardrail keeps the car on the road and scrapes speed', () => {
+  const engine = new EnduranceEngine();
+  begin(engine, 1);
+  // Empty road and hold mode: isolate the rail from traffic and coast drag.
+  engine.config.visibleTarget = 0;
+  for (const car of engine.traffic.cars) car.active = false;
+  engine.setSpeedMode('hold');
+  engine.speedKmh = 200;
+  engine.playerX = 0;
+  engine.playerVelX = 0;
+
+  const right = { steer: 1, throttle: 0, brake: 0 };
+  for (let i = 0; i < 120; i++) engine.update(1 / 60, right);
+
+  assert.ok(engine.playerX <= GUARDRAIL_LIMIT + 1e-6, `car crossed the rail: ${engine.playerX}`);
+  assert.ok(engine.speedKmh < 200, `scraping should cost speed: ${engine.speedKmh}`);
+  assert.ok(engine.speedKmh > 150, `a scrape is small: ${engine.speedKmh}`);
+
+  // Steering back to the road still works.
+  for (let i = 0; i < 60; i++) engine.update(1 / 60, { steer: -1, throttle: 0, brake: 0 });
+  assert.ok(engine.playerX < GUARDRAIL_LIMIT - 1, `car should come back: ${engine.playerX}`);
 });
 
 test('a pass counts once and retrying zeroes the score', () => {
