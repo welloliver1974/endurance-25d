@@ -1,0 +1,87 @@
+# Endurance 25D — release history
+
+All shipped versions, in order. The detailed per-version notes live in
+[`CHANGELOG.md`](../CHANGELOG.md); build steps live in [`BUILD.md`](./BUILD.md).
+
+| Version | Date | Headline |
+|---|---|---|
+| 1.0.0 | 2026-12-05 | First complete release: campaign, endless, practice, PWA + Android + Windows |
+| 1.1.0 | 2026-12-06 | Traffic rebuilt; Day 1 coastal overhaul; biome palettes |
+| 1.1.1 | 2026-12-06 | Keyboard schemes (WASD / Arrows / Hybrid) |
+| 1.1.2 | 2026-12-06 | Coast / Hold speed modes; centred desktop title |
+| 1.1.3 | 2026-12-06 | Easier campaign (150 / 220 cars), slower traffic |
+| 1.1.4 | 2026-12-06 | Solid guardrail with a light scrape penalty |
+| 1.2.0 | 2026-12-06 | Visual polish pass |
+
+---
+
+## 1.2.0 — Visual polish
+
+- **Cars:** brake lights while braking (also by day), contact shadow stretched by speed,
+  impact squash, smoothed steering lean.
+- **Dust and sand** kicked up from the shoulder, tinted by the biome.
+- **Road:** wheel-wear tracks per lane and a wet sheen at dusk/night.
+- **Scenery:** fourth hill layer, wildflowers, utility poles, flapping birds, animated city neon.
+- **Coast:** third foam line, shimmering sun path, seagulls.
+- Artifacts: APK 6.60 MB · MSI 3.69 MiB · NSIS 2.69 MiB · portable 10.0 MB.
+- GitHub release: <https://github.com/welloliver1974/endurance-25d/releases/tag/v1.2.0>
+
+| File | SHA-256 |
+|---|---|
+| `Endurance-25D-1.2.0-debug.apk` | `40b2ecb6a8cc382833e3e054717d6f39634a6c2b0592f9bf16aa1ff29c6da353` |
+| `Endurance-25D-1.2.0-windows-x64.msi` | `5f08f8c675e3eecdff667ee55e63b67162fab0a0096c372a02a59ec5f189a24f` |
+| `Endurance-25D-1.2.0-windows-x64-setup.exe` | `95d63efda75578a5c5a807497d37fe5f2e4ce7912e36af26c1f54927289d59e2` |
+| `Endurance-25D-1.2.0-windows-x64-portable.exe` | `9cd1d4ad4728235f802d76839a8e1eda0500b5ff67173d1036cb4077d644c3e8` |
+
+---
+
+## 1.1.4 — Solid guardrail
+
+- The rail is now the lateral limit (`GUARDRAIL_LIMIT = 5.25 m`) instead of a decorative
+  mesh with an invisible wall at 9 m.
+- Contact cancels the outward slide and scrapes 1.5% of speed every 0.45 s, with a light
+  spark, shake and thud.
+- New engine test; suite at 19/19.
+
+## 1.1.3 — Difficulty
+
+- Targets: Day 1 = 150 cars, Days 2–5 = 220 (was 200 / 300).
+- Traffic bands slowed to 30–55 / 35–60 / 35–65 / 40–70 / 35–65 km/h.
+- Spacing rises to ~27 m (Day 1) and ~20 m (Days 2–5): roughly 25–30% fewer cars on screen.
+- How-to-play chips now read the day table instead of hardcoded numbers.
+
+## 1.1.2 — Speed modes and title
+
+- Settings → Speed: **Coast** (default) or **Hold** (releasing the pedals keeps the speed).
+- Desktop title (≥900 px) centred with a symmetric scrim.
+
+## 1.1.1 — Keyboard schemes
+
+- Settings → Keyboard: **WASD** (default), **Arrows**, **Hybrid** (arrows steer, W/S pedals).
+- Persisted with the rest of the settings and applied live.
+
+## 1.1.0 — Traffic and the Day 1 coast
+
+- Traffic rebuilt as a slow, constant-speed stream per day; clean launch window, no
+  three-lane wall, one free lane every 20 m; lane changes only on later days.
+- Soft positional collisions (86% side, 68% rear, 0.85 s cooldown).
+- Day 1 "Costa Azul": ocean, beach, animated foam, rocks, palms, umbrellas, lighthouse,
+  sailboats, layered hills, mixed vegetation, guardrail, signs and start gantry.
+- Global biome pass (coast, forest, alps, city, storm) driving sky, fog, hills and light.
+- Title/showcase now shows Day 1.
+
+## 1.0.0 — First complete release
+
+- Five-day campaign (200 cars / 85 s on Day 1, 300 / 90 s after), Endless and Practice.
+- Deterministic 60 Hz engine with seeded RNG and a 40-car traffic pool.
+- Low-poly 2.5D diorama: curved road, hills, pines, city, snow, fog, ice, day → sunset → night.
+- Player #12 sprite, opponent sprites, HUD, full menu flow, PT-BR/EN, achievements,
+  records, procedural Web Audio.
+- PWA (manifest, service worker, icons), Capacitor 8 Android project, Tauri 2 Windows
+  project (MSI + NSIS + portable).
+- Docs: README, build guide, QA evidence and screenshots.
+
+---
+
+Artifacts for older versions were superseded and removed from `dist-builds/`; only the
+latest build is kept locally. Every version is still in the git history.

@@ -169,6 +169,7 @@ Pasta: `dist-builds/`
 | `CHANGELOG.md` | registro das versões 1.0.0 a 1.1.4 e 1.2.0 |
 | `docs/BUILD.md` | build web/Android/Windows e assinatura |
 | `docs/QA.md` | evidências de teste e limitações |
+| `docs/RELEASES.md` | histórico de todas as versões publicadas, com artefatos e hashes |
 | `docs/PROJECT-STATUS.md` | **este documento consolidado** |
 
 ## 10. Limitações e próximos passos
