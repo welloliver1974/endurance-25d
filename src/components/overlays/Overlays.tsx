@@ -422,17 +422,17 @@ function SettingsScreen() {
           <div className="segmented">
             <button
               type="button"
-              className={settings.controlScheme === 'buttons' ? 'on' : ''}
-              onClick={() => setControlScheme('buttons')}
-            >
-              {t(lang, 'settings.buttons')}
-            </button>
-            <button
-              type="button"
               className={settings.controlScheme === 'drag' ? 'on' : ''}
               onClick={() => setControlScheme('drag')}
             >
               {t(lang, 'settings.drag')}
+            </button>
+            <button
+              type="button"
+              className={settings.controlScheme === 'buttons' ? 'on' : ''}
+              onClick={() => setControlScheme('buttons')}
+            >
+              {t(lang, 'settings.buttons')}
             </button>
           </div>
         </div>

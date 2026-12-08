@@ -1,6 +1,32 @@
 # Changelog
 
-All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, and V1.2.1 fixes the responsive layout on Android phones and tablets.
+All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, V1.2.1 fixes the responsive layout on Android phones and tablets, and V1.2.2 fixes touch gameplay (HUD taps, joystick and hands-off drift).
+
+## [1.2.2] — 2026-12-08
+
+### Fixed
+
+- **Pause and sound unreachable on touch devices:** the full-screen `MobileControls` overlay sat above the HUD and swallowed every tap, so ❚❚ and 🔊 did nothing. The overlay is now `pointer-events: none` and only the joystick zone and the pedals capture input. Both HUD buttons also grew to a 44×40 px touch target.
+- **Car drifting on its own:** the centrifugal force was applied at full strength even with the steering released, so the car slid into the guardrail on any curve. It now peaks at `1.2` instead of `5.0`, and a lane assist settles the car into the nearest lane when no steering is held. The assist is disabled while steering and weakened on ice/shoulder.
+- **No real joystick:** the old "Drag" mode was a dashed circle on the left half of the screen. It is now a floating thumb stick: the ring appears under the finger, the knob follows the thumb, a 10% dead zone keeps the car steady, full lock is reached at 36 px, and releasing the stick re-centres the car.
+
+### Changed
+
+- **Joystick is the default touch control for everyone.** The setting is migrated once (`controlSchemeV2`) and remains switchable in Settings → Touch controls; existing "Buttons" choices are converted on first launch of 1.2.2.
+- **Buttons mode** is still available and easier to hit: steering 84 px, brake 88 px, GAS 100 px. The `max-height: 520px` shrink rule that made them tiny was removed.
+- Settings labels: "Drag" became **"Joystick"** (PT/EN) and the How-to-play touch line now describes the floating stick.
+- Version **1.2.2**, Android `versionCode` 9, new service-worker cache (`endurance-25d-v1.2.2-2026.12.08`).
+
+### Verification
+
+- `npx tsc --noEmit` — clean.
+- `npm test` — **20/20** tests passed, including a new hands-off test (200 km/h on a forced curve stays in lane, and deliberate steering still overrides the assist).
+- `npm run build`, `npm run android:debug` and `npm run desktop:build` all succeeded.
+- Touch regression driven through Chrome DevTools Protocol at 914×411 (mobile, touch emulation, 5 points): a real tap on ❚❚ opened the pause panel and a tap on 🔊 toggled mute (🔊 → 🔇); the floating stick appeared under the finger at the tap point (knob `translateX(46px)`), returned to centre on release; two simultaneous touches (GAS + stick) raised the speed from 0 to 163 km/h while the knob stayed at `translateX(44px)`.
+
+### Artifacts
+
+See `dist-builds/SHA256SUMS.txt` for the 1.2.2 hashes.
 
 ## [1.2.1] — 2026-12-08
 

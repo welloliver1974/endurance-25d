@@ -20,6 +20,8 @@ export interface Settings {
   hapticsEnabled: boolean;
   graphicsQuality: GraphicsQuality;
   controlScheme: ControlScheme;
+  /** Set once the 1.2.2 joystick default has been applied to an existing save. */
+  controlSchemeV2: boolean;
   keyScheme: KeyScheme;
   speedMode: SpeedMode;
 }
@@ -67,7 +69,8 @@ const DEFAULT_SETTINGS: Settings = {
   volume: 0.7,
   hapticsEnabled: true,
   graphicsQuality: 'high',
-  controlScheme: 'buttons',
+  controlScheme: 'drag',
+  controlSchemeV2: true,
   keyScheme: 'wasd',
   speedMode: 'coast',
 };
@@ -104,13 +107,22 @@ function sanitize(raw: unknown): PersistedData {
   if (data.version !== 1) return { ...DEFAULT_DATA };
 
   const settingsRaw = (data.settings ?? {}) as Record<string, unknown>;
+  // 1.2.2 ships the joystick as the default. Existing saves are migrated once
+  // (buttons -> drag); after that the player's explicit choice is kept.
+  const schemeMigrated = bool(settingsRaw.controlSchemeV2, false);
+  const controlScheme: ControlScheme = schemeMigrated
+    ? settingsRaw.controlScheme === 'buttons'
+      ? 'buttons'
+      : 'drag'
+    : 'drag';
   const settings: Settings = {
     language: settingsRaw.language === 'en' ? 'en' : 'pt',
     isMuted: bool(settingsRaw.isMuted, DEFAULT_SETTINGS.isMuted),
     volume: num(settingsRaw.volume, DEFAULT_SETTINGS.volume, 0, 1),
     hapticsEnabled: bool(settingsRaw.hapticsEnabled, DEFAULT_SETTINGS.hapticsEnabled),
     graphicsQuality: settingsRaw.graphicsQuality === 'low' ? 'low' : 'high',
-    controlScheme: settingsRaw.controlScheme === 'drag' ? 'drag' : 'buttons',
+    controlScheme,
+    controlSchemeV2: true,
     keyScheme:
       settingsRaw.keyScheme === 'arrows'
         ? 'arrows'
@@ -518,7 +530,7 @@ export const useGameStore = create<GameStore>()((set, get) => {
     },
 
     setControlScheme: (controlScheme) => {
-      set({ settings: { ...get().settings, controlScheme } });
+      set({ settings: { ...get().settings, controlScheme, controlSchemeV2: true } });
       persist();
     },
 

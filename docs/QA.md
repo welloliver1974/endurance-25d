@@ -1,16 +1,34 @@
-# QA and release evidence — Endurance 25D 1.2.1
+# QA and release evidence — Endurance 25D 1.2.2
 
-This document records how the 1.2.1 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
+This document records how the 1.2.2 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
 
 ## Automated checks
 
 | Check | Command | Result |
 |---|---|---|
-| Deterministic engine + traffic suite | `npm test` | **19/19 passed** |
+| Deterministic engine + traffic suite | `npm test` | **20/20 passed** |
 | TypeScript | `npx tsc --noEmit` | clean, no diagnostics |
 | Static web export | `npm run build` | success, `out/`, First Load JS **109 kB** |
-| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.61 MB |
-| Windows bundles | `npm run desktop:build` | MSI 3.69 MiB, NSIS setup 2.69 MiB, portable EXE 10.0 MB |
+| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.63 MB |
+| Windows bundles | `npm run desktop:build` | MSI 3.70 MiB, NSIS setup 2.69 MiB, portable EXE 10.0 MB |
+
+## Touch gameplay verification (1.2.2)
+
+Driven through the Chrome DevTools Protocol against the production export, at 914×411 with `mobile: true`, `setTouchEmulationEnabled` (5 points) and real `Input.dispatchTouchEvent` taps — no synthetic `click()` for the controls.
+
+| Check | Evidence |
+|---|---|
+| Pause reachable by touch | `.hud-icon-btn` "Pausado" measured **44×40 px**; `elementFromPoint` returned the button (not the controls overlay); a touch tap opened the panel (`PAUSADO / CONTINUAR / REPETIR DIA …`) |
+| Sound reachable by touch | `elementFromPoint` returned the speaker button; a touch tap flipped it from 🔊 (`Mute`) to 🔇 (`Unmute`) |
+| Floating stick | Tap at (92, zone bottom −92) placed the base exactly under the finger (`left 92px`, `top 141.7px`), the knob followed to `translateX(36px)` (full lock, inside the 128 px ring) past the 10% dead zone, and the hint faded (`opacity 0`) |
+| Re-centre on release | Base lost `.active`, knob returned to `translateX(0px)` |
+| Multitouch | GAS + stick held together: speed climbed **0 → 163 km/h** while the knob stayed at `translateX(36px)` |
+| Hands-off drift | New engine test: Day 1, hold mode, 200 km/h, `curve` forced to 1.2 for 8 s — drift stays under 0.9 m and lateral speed under 0.8 m/s; steering −1 still moves the car more than 0.8 m |
+
+The overlay fix is structural: `MobileControls` is `pointer-events-none` and only `.touch-stick-zone` and the `touch-btn` pedals opt back in with `pointer-events-auto`, so the HUD at `z-10` keeps receiving taps.
+
+The packaged APK was inspected without an emulator boot: `aapt dump badging` reports `versionCode='9'`, `versionName='1.2.2'`, and the bundled assets contain the new floating-stick markup (`touch-stick-base`) and the `1.2.2 / 2026.12.08` cache string in `page-*.js` and `sw.js`.
+
 
 The test suite covers the day table (targets, durations, spacing and nominal-speed pass rates), initial field population, clock expiry, collision and shoulder/ice behaviour, one pass per car, day-clear and trophy transitions, RNG determinism, retry-seed reuse, deterministic weather, night tint ranges, large frame steps, same-lane spawn overlap, no three-lane wall, an open lane every 20 m, and lane changes staying off on Days 1–2.
 

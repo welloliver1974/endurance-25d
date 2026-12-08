@@ -13,6 +13,32 @@ All shipped versions, in order. The detailed per-version notes live in
 | 1.1.4 | 2026-12-06 | Solid guardrail with a light scrape penalty |
 | 1.2.0 | 2026-12-06 | Visual polish pass |
 | 1.2.1 | 2026-12-08 | Responsive Android fix (phones and tablets) |
+| 1.2.2 | 2026-12-08 | Touch gameplay fix: HUD taps, floating joystick, hands-off drift |
+
+---
+
+## 1.2.2 — Touch gameplay fix
+
+- **HUD taps:** the touch-control overlay no longer swallows input; ❚❚ pause and 🔊 mute work
+  on phones, with a 44×40 px target.
+- **Joystick:** floating thumb stick (ring appears under the finger, knob follows, 10% dead
+  zone, 36 px full lock, re-centres on release). It is now the default for everyone and can be
+  switched back to buttons in Settings → Touch controls.
+- **Buttons:** steering 84 px, brake 88 px, GAS 100 px; the short-screen shrink rule is gone.
+- **Drift:** centrifugal force cut from 5.0 to 1.2 plus a hands-off lane assist, so the car
+  stays in its lane instead of sliding into the rail. Steering still overrides the assist.
+- **Android:** `versionCode` 9, service-worker cache `endurance-25d-v1.2.2-2026.12.08`.
+- Verified through CDP touch emulation at 914×411 (pause opens, mute toggles, stick tracks the
+  finger and re-centres, GAS + stick multitouch 0 → 163 km/h) and 20/20 engine tests.
+- Artifacts: APK 6.63 MB · MSI 3.70 MiB · NSIS 2.69 MiB · portable 10.0 MB.
+- GitHub release: <https://github.com/welloliver1974/endurance-25d/releases/tag/v1.2.2>
+
+| File | SHA-256 |
+|---|---|
+| `Endurance-25D-1.2.2-debug.apk` | `007ad8673265a5ced9661c6bee42018a17ea47d79681fca1c20b3fd34fd2b194` |
+| `Endurance-25D-1.2.2-windows-x64.msi` | `e8a8fa9129af294fc85942cf39dc844cd3301b62419d10d11d9e97f89548d795` |
+| `Endurance-25D-1.2.2-windows-x64-setup.exe` | `4885b60f0f048bd5c4674053163f5424bc3318e686514dd8eb081b28494f5b9a` |
+| `Endurance-25D-1.2.2-windows-x64-portable.exe` | `cb12a968f9ec0dc03fcb1789ece7a916a9245e08c79f8cc80f1c05d2ead64484` |
 
 ---
 

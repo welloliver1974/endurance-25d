@@ -28,7 +28,13 @@ export const GUARDRAIL_SCRAPE_KEEP = 0.985;
 export const GUARDRAIL_SCRAPE_COOLDOWN = 0.45;
 
 export const STEER_RATE = 9.2;
-export const CENTRIFUGAL_FORCE = 5.0;
+export const CENTRIFUGAL_FORCE = 1.2;
+/** Stiffness of the hands-off lane assist (higher pulls back to the lane faster). */
+export const LANE_ASSIST = 2.6;
+/** Damping of the hands-off lane assist, to stop the car overshooting the lane. */
+export const LANE_ASSIST_DAMP = 1.0;
+/** Steering magnitude below which the lane assist takes over. */
+export const STEER_DEADZONE = 0.06;
 export const CURVE_STRENGTH = 28;
 export const SEGMENT_LENGTH = 2;
 export const SEGMENT_COUNT = 100;

@@ -4,6 +4,7 @@ import {
   DRAW_DISTANCE,
   GUARDRAIL_LIMIT,
   LANE_WINDOW,
+  LANE_X,
   MAX_SPEED_KMH,
   MIN_SPACING,
   OFFROAD_MAX_FACTOR,
@@ -227,6 +228,30 @@ test('the guardrail keeps the car on the road and scrapes speed', () => {
   // Steering back to the road still works.
   for (let i = 0; i < 60; i++) engine.update(1 / 60, { steer: -1, throttle: 0, brake: 0 });
   assert.ok(engine.playerX < GUARDRAIL_LIMIT - 1, `car should come back: ${engine.playerX}`);
+});
+
+test('releasing the steering settles into the current lane', () => {
+  const engine = new EnduranceEngine();
+  begin(engine, 1);
+  engine.config.visibleTarget = 0;
+  for (const car of engine.traffic.cars) car.active = false;
+  engine.setSpeedMode('hold');
+  engine.speedKmh = 200;
+  engine.playerX = LANE_X[2];
+  engine.playerVelX = 0;
+  // Force a hard curve for the whole test.
+  engine.curve = 1.2;
+  engine.curveTarget = 1.2;
+  engine.curveTimer = 999;
+
+  for (let i = 0; i < 480; i++) engine.update(1 / 60, idle);
+  const drift = Math.abs(engine.playerX - LANE_X[2]);
+  assert.ok(drift < 0.9, `hands-off should stay in lane (drift ${drift.toFixed(2)} m)`);
+  assert.ok(Math.abs(engine.playerVelX) < 0.8, `hands-off should stop sliding (${engine.playerVelX.toFixed(2)} m/s)`);
+
+  // Deliberate steering still overrides the assist.
+  for (let i = 0; i < 45; i++) engine.update(1 / 60, { steer: -1, throttle: 0, brake: 0 });
+  assert.ok(engine.playerX < LANE_X[2] - 0.8, `steering should still move the car: ${engine.playerX}`);
 });
 
 test('a pass counts once and retrying zeroes the score', () => {

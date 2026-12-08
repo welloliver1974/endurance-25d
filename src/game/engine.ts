@@ -11,6 +11,8 @@ import {
   GUARDRAIL_SCRAPE_COOLDOWN,
   GUARDRAIL_SCRAPE_KEEP,
   ICE_GRIP,
+  LANE_ASSIST,
+  LANE_ASSIST_DAMP,
   LANE_X,
   LOW_TIME_SECONDS,
   MAX_SPEED_KMH,
@@ -23,6 +25,7 @@ import {
   ROLLING_START_KMH,
   SIDE_COLLISION_KEEP,
   SNOW_GRIP,
+  STEER_DEADZONE,
   STEER_RATE,
   TROPHY_BONUS,
 } from './constants';
@@ -342,15 +345,35 @@ export class EnduranceEngine {
     if (this.speedKmh > maxSpeed) this.speedKmh = Math.max(maxSpeed, this.speedKmh - 120 * dt);
     this.speedKmh = clamp(this.speedKmh, 0, maxSpeed);
 
-    // Lateral physics: steering + centrifugal force, both scaled by grip.
+    // Lateral physics: steering + a gentle curve push. When the player lets go
+    // of the steering, a lane assist settles the car into the nearest lane
+    // instead of letting the curve drag it into the guardrail.
+    const steerInput = clamp(input.steer, -1, 1);
     const speedFactor = clamp(this.speedKmh / 90, 0.15, 1);
-    const steer = clamp(input.steer, -1, 1) * STEER_RATE * speedFactor * grip;
-    const centrifugal =
+    const steer = steerInput * STEER_RATE * speedFactor * grip;
+    const speedRatio = this.speedKmh / MAX_SPEED_KMH;
+    const curvePush =
       -this.curve *
-      Math.pow(this.speedKmh / MAX_SPEED_KMH, 2) *
+      speedRatio *
+      speedRatio *
       CENTRIFUGAL_FORCE *
       (1.15 - grip * 0.5);
-    this.playerVelX += (steer + centrifugal - this.playerVelX) * Math.min(1, dt * 10 * grip);
+    const onRoad = Math.abs(this.playerX) <= ROAD_HALF_WIDTH;
+    let assist = 0;
+    if (Math.abs(steerInput) <= STEER_DEADZONE && onRoad) {
+      let lane = LANE_X[0] as number;
+      for (const laneX of LANE_X) {
+        if (Math.abs(laneX - this.playerX) < Math.abs(lane - this.playerX)) lane = laneX;
+      }
+      assist =
+        clamp(
+          -(this.playerX - lane) * LANE_ASSIST - this.playerVelX * LANE_ASSIST_DAMP,
+          -4,
+          4,
+        ) * grip;
+    }
+    this.playerVelX +=
+      (steer + curvePush + assist - this.playerVelX) * Math.min(1, dt * 10 * grip);
     this.playerX += this.playerVelX * dt;
 
     // Guardrail: the car cannot leave the road past the rail. Contact kills

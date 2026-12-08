@@ -14,7 +14,7 @@ A 2.5D low-poly arcade racing remaster with an original identity: rear-view #12 
 - **Day 3** is the snow-and-sunset climb. **Day 4** leaves the open road for a city that runs from suburb to downtown, with dense fog, lit windows and street lamps. **Day 5** is the final snowstorm.
 - **Night driving:** the player sprite keeps its baked headlight beams; opponents get additive red taillight glows. No dynamic light per car.
 - **Modes:** Campaign, Endless (starts at Day 5, unlocks after the trophy) and Practice (any unlocked day, no records).
-- **Meta:** local top-5 records, 6 achievements, trophy screen, PT-BR/EN menus, High/Light graphics, volume/mute, haptics, touch scheme (buttons or drag).
+- **Meta:** local top-5 records, 6 achievements, trophy screen, PT-BR/EN menus, High/Light graphics, volume/mute, haptics, touch scheme (joystick or buttons).
 
 | Day | Target | Time | Traffic | Hazard | Look |
 |---|---|---|---|---|---|
@@ -32,7 +32,7 @@ Traffic is a slow, constant-speed stream per day: the player is much faster, so 
 |---|---|---|
 | Accelerate | `W` / `↑` (per key scheme) | GAS (right) |
 | Brake | `S` / `↓` (per key scheme) | BRAKE (right) |
-| Steer | `A` `D` / `←` `→` (per key scheme) | Arrows or drag on the left half |
+| Steer | `A` `D` / `←` `→` (per key scheme) | Floating joystick on the left (or buttons) |
 | Pause | `P` / `Esc` | Pause button |
 | Mute | `M` | Speaker button |
 | Confirm | `Enter` / `Space` | Tap |
@@ -44,6 +44,8 @@ Keyboard schemes (Settings → Keyboard):
 - **Hybrid**: `←`/`→` steer, `W`/`S` accelerate/brake.
 
 Speed mode (Settings → Speed): **Coast** (default) slows the car when no pedal is held; **Hold** keeps the current speed until you accelerate or brake again.
+
+On touch devices the default is the floating **Joystick**: touch anywhere in the lower-left area and the ring appears under your finger, drag to steer (10% dead zone, full lock at 36 px) and release to re-centre. Settings → Touch controls switches to **Buttons** if you prefer the large on-screen arrows. Releasing the steering never drags the car into the rail: a lane assist settles it into the nearest lane.
 
 Gamepad and a virtual wheel are intentionally V1.2 stretch goals.
 
@@ -73,7 +75,7 @@ Open <http://localhost:3002>.
 
 ```text
 npm run typecheck   → clean
-npm test            → 18/18 tests passed
+npm test            → 20/20 tests passed
 npm run build       → static export, First Load JS 109 kB
 ```
 
@@ -126,7 +128,7 @@ $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
 npm run android:debug
 ```
 
-The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. The packaged build is copied to `dist-builds/Endurance-25D-1.2.1-debug.apk`.
+The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. The packaged build is copied to `dist-builds/Endurance-25D-1.2.2-debug.apk`.
 
 The native project uses `sensorLandscape`, immersive system bars, keep-screen-on, `resizeableActivity="true"` and the `#050A14` background. Phones stay in landscape; Android 16 large screens keep the portrait menu, and any portrait race shows the rotate hint. See [docs/BUILD.md](docs/BUILD.md) for release signing.
 
@@ -138,13 +140,13 @@ npm run desktop:build
 
 Artifacts:
 
-- `dist-builds/Endurance-25D-1.2.1-windows-x64.msi`
-- `dist-builds/Endurance-25D-1.2.1-windows-x64-setup.exe`
-- `dist-builds/Endurance-25D-1.2.1-windows-x64-portable.exe`
+- `dist-builds/Endurance-25D-1.2.2-windows-x64.msi`
+- `dist-builds/Endurance-25D-1.2.2-windows-x64-setup.exe`
+- `dist-builds/Endurance-25D-1.2.2-windows-x64-portable.exe`
 
 The Tauri window opens centered at 1280×800 (minimum 960×600) with the `com.endurance25d.hd` identifier. WebView2 is required; the installer bootstrapper downloads it if missing.
 
-## Toolchain used for V1.2.1
+## Toolchain used for V1.2.2
 
 - Node 26.1.0 / npm 12.0.2
 - Next.js 14.2.35, React 18.3.1, TypeScript 5.7

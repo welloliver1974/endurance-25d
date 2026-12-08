@@ -81,20 +81,20 @@ Copy it to the release folder with a versioned name:
 
 ```powershell
 Copy-Item android/app/build/outputs/apk/debug/app-debug.apk `
-  dist-builds/Endurance-25D-1.2.1-debug.apk
+  dist-builds/Endurance-25D-1.2.2-debug.apk
 ```
 
 Install on a connected device or emulator:
 
 ```powershell
-adb install -r dist-builds/Endurance-25D-1.2.1-debug.apk
+adb install -r dist-builds/Endurance-25D-1.2.2-debug.apk
 adb shell am start -n com.endurance25d.hd/.MainActivity
 ```
 
 ### Native configuration
 
 - `capacitor.config.json`: `appId com.endurance25d.hd`, `webDir out`, `androidScheme https`, background `#050A14`.
-- `AndroidManifest.xml`: `sensorLandscape`, `resizeableActivity=false`, single-task launch.
+- `AndroidManifest.xml`: `sensorLandscape`, `resizeableActivity=true`, single-task launch.
 - `MainActivity.java`: keep-screen-on, edge-to-edge immersive bars, transient bars on swipe.
 - `styles.xml` / `colors.xml`: `#050A14` window, status and navigation backgrounds.
 - Launcher icons and splashes are generated from the PWA art by `scripts/make-android-art.ps1`. Re-run it after changing `public/icons/icon-512.png`, `icon-512-maskable.png` or `og-image.png`.
@@ -138,8 +138,8 @@ The command runs the web build, compiles the Rust shell and bundles MSI + NSIS. 
 Outputs (copied into `dist-builds/`):
 
 ```text
-src-tauri/target/release/bundle/msi/Endurance 25D_1.2.1_x64_en-US.msi
-src-tauri/target/release/bundle/nsis/Endurance 25D_1.2.1_x64-setup.exe
+src-tauri/target/release/bundle/msi/Endurance 25D_1.2.2_x64_en-US.msi
+src-tauri/target/release/bundle/nsis/Endurance 25D_1.2.2_x64-setup.exe
 src-tauri/target/release/endurance-25d.exe
 ```
 
