@@ -1,7 +1,7 @@
 # Endurance 25D — registro consolidado do projeto
 
-> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.2.4**.
-> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.2.4`
+> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.2.5**.
+> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.2.5`
 > Plano mestre original: `C:\Users\welld\.opencode\plan\PLAN_V1_MESTRE_enduro.md`
 
 ---
@@ -109,6 +109,7 @@ dist-builds/           artefatos de release (ignorado no git)
 18. **Pacote 1.2.2 — jogabilidade de toque:** o overlay transparente dos controles deixou de engolir os toques (camada `pointer-events-none`, só joystick e pedais capturam), então pausa e som voltam a funcionar com alvo de 44×40 px; joystick flutuante (anel sob o dedo, knob acompanhando, zona morta de 10%, curso de 36 px e retorno ao centro) vira padrão para todos com migração única e opção "Botões" ampliada (84/88/100 px); força centrífuga cai de 5,0 para 1,2 e uma assistência de faixa assenta o carro quando a direção é solta; 20/20 testes e rebuild Web/Android/Windows.
 19. **Pacote 1.2.3 — joystick e colisão:** a origem da direção passa a ser o toque real (antes era presa para dentro da zona, então o dedo na borda esquerda virava volante fixo à esquerda) e o knob usa o helper puro `stickFromDrag()` (curso 36 px, zona morta 10%); a assistência de faixa agora também cancela a força da curva sem direção; carro atingido não some nem é destruído: é empurrado de lado (3,6 m/s por 1,1 s), balança, solta faísca e fumaça, fica marcado como atingido (nunca pontua) e só recicla atrás da câmera; troca de faixa que cortaria o jogador (TTC < 1,6 s) é recusada; 22/22 testes, validação CDP em 914×411 e 780×360 e rebuild Web/Android/Windows.
 20. **Pacote 1.2.4 — recuo na batida e Inércia:** o carro da frente não é mais empurrado, acelerado nem destruído (só balança com faísca e fumaça, mantendo faixa e velocidade); o jogador é quem recua: bateu atrás, cai para 55% da velocidade do carro à frente por 0,7 s e o acelerador não cancela o recuo, então a distância volta a abrir; o carro atingido nunca pontua. A opção **Inércia** passou a significar inércia de verdade (soltar o acelerador mantém a velocidade) e **Segurar** é a que deixa o carro perder velocidade; saves antigos migram uma vez (`speedModeV2`) mantendo a opção escolhida; 22/22 testes, validação CDP e rebuild Web/Android/Windows.
+21. **Pacote 1.2.5 — pose do carro:** o sprite plano não é mais rotacionado como um cartão nas curvas (era o que deixava o carro "quadrado"); a curva passa a ser mostrada pelos sprites laterais, ligados mais cedo com histerese, e por um squash sutil de largura. O carro inteiro (corpo, sombra, farol e lanternas) é clampado visualmente para dentro do guardrail, sem mudar a física; a sombra foi estreitada para não atravessar o trilho; 22/22 testes, validação visual CDP e rebuild Web/Android/Windows.
 
 ## 6. Builds e artefatos
 
@@ -116,20 +117,20 @@ Pasta: `dist-builds/`
 
 | Arquivo | Tamanho |
 |---|---|
-| `Endurance-25D-1.2.4-debug.apk` | 6,30 MB |
-| `Endurance-25D-1.2.4-windows-x64.msi` | 3,70 MiB |
-| `Endurance-25D-1.2.4-windows-x64-setup.exe` | 2,69 MiB |
-| `Endurance-25D-1.2.4-windows-x64-portable.exe` | 9,55 MB |
-| `SHA256SUMS.txt` | hashes SHA-256 (1.2.4 a 1.2.2) |
+| `Endurance-25D-1.2.5-debug.apk` | 6,30 MB |
+| `Endurance-25D-1.2.5-windows-x64.msi` | 3,70 MiB |
+| `Endurance-25D-1.2.5-windows-x64-setup.exe` | 2,69 MiB |
+| `Endurance-25D-1.2.5-windows-x64-portable.exe` | 9,55 MB |
+| `SHA256SUMS.txt` | hashes SHA-256 (1.2.5 a 1.2.2) |
 
-**SHA-256 (1.2.4):**
+**SHA-256 (1.2.5):**
 
 | Arquivo | SHA-256 |
 |---|---|
-| `Endurance-25D-1.2.4-debug.apk` | `7adbe86bbe0222ded6c6d1c3c4492afd7261f24ff25f1c859ac20db6a16756f0` |
-| `Endurance-25D-1.2.4-windows-x64.msi` | `aa4cd91bf59660e0e0e86522e65695bb85c5a4b961aa37f6d28c4799d1cd2e25` |
-| `Endurance-25D-1.2.4-windows-x64-portable.exe` | `30d3263b613c4277c07ec53eaa108ff4af6dc5ecad26f85f43a493594ee7ab5d` |
-| `Endurance-25D-1.2.4-windows-x64-setup.exe` | `967fce42a952cbb27d475ab3b8e1ab7b0a992a38a3cf1e85abeadb6d913c2f38` |
+| `Endurance-25D-1.2.5-debug.apk` | `135efdf22a88b5b406e7ea93978704039bd15bc89668d537decbb01fa170f1fa` |
+| `Endurance-25D-1.2.5-windows-x64.msi` | `02b78bc5aad40c77dc56189275dc5285386dda2aabb1fb473f882012f3a8dc58` |
+| `Endurance-25D-1.2.5-windows-x64-portable.exe` | `9b4bdb0f879c9d0a0998445fa3bf315a878d7e0b861762a11dc9b7dd0c79e127` |
+| `Endurance-25D-1.2.5-windows-x64-setup.exe` | `a23a31047bf23cf7a6d4df08b3dee5be10333b6f825b8c65c37b68239d32abb4` |
 
 **Web/PWA:** `out/` (export estático). Servir com `node scripts/serve-out.mjs 3010`.
 **Android:** `npm run android:debug` (requer JDK 21 + SDK 36).

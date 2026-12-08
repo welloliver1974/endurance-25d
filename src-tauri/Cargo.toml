@@ -1,6 +1,6 @@
 [package]
 name = "endurance-25d"
-version = "1.2.4"
+version = "1.2.5"
 description = "Endurance 25D - 2.5D arcade racing remaster"
 authors = ["Endurance 25D"]
 license = ""

@@ -4,6 +4,7 @@ import { useFrame, useLoader } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { biomeFor } from '@/game/biomes';
+import { GUARDRAIL_EDGE } from '@/game/constants';
 import { input } from '@/game/input';
 import { playerTint } from '@/game/palette';
 import { createGlowTexture, createSoftRadial } from '@/utils/textures';
@@ -12,6 +13,13 @@ import { sim } from '@/utils/simBus';
 
 const SPRITE_ORDER = ['/sprites/player-car.png', '/sprites/player-car-left.png', '/sprites/player-car-right.png'];
 const DUST_COUNT = 26;
+/**
+ * Half-width of the car body actually painted in the sprite (the 2.7 m plane
+ * includes transparent margins). Used to keep the whole car inside the rail.
+ */
+const CAR_BODY_HALF = 1.2;
+const CAR_MAX_X = GUARDRAIL_EDGE - CAR_BODY_HALF;
+const clampX = (x: number) => Math.min(CAR_MAX_X, Math.max(-CAR_MAX_X, x));
 
 interface DustParticle {
   life: number;
@@ -46,7 +54,6 @@ export function PlayerCar() {
   const tailRight = useRef<THREE.Mesh>(null);
   const tailMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const dustMesh = useRef<THREE.InstancedMesh>(null);
-  const lean = useRef(0);
   const squash = useRef(0);
   const lastSpark = useRef(0);
 
@@ -115,10 +122,10 @@ export function PlayerCar() {
     const bob = Math.sin(t * 9.5) * 0.018 * speedRatio;
     const braking = input.state.brake > 0.05;
 
-    // Smooth the lean instead of snapping to the raw lateral velocity.
-    lean.current += (-sim.playerVelX * 0.018 - lean.current) * Math.min(1, dt * 10);
-    car.current.rotation.z = lean.current;
-    car.current.rotation.y = -sim.playerVelX * 0.01;
+    // The car is a flat sprite: never rotate it like a card (that made it look
+    // square while turning). The turn is told by the side sprites and a subtle
+    // weight-shift squash, and the whole car is kept inside the guardrail.
+    const carX = clampX(sim.playerX);
 
     // A short squash after a hit, decaying over ~0.25 s.
     if (fx.collision > 0.5 && lastSpark.current <= 0.5) squash.current = 1;
@@ -126,17 +133,21 @@ export function PlayerCar() {
     squash.current = Math.max(0, squash.current - dt * 4);
     const squashY = 1 - squash.current * 0.06;
     const squashX = 1 + squash.current * 0.04;
-    car.current.scale.set(squashX, squashY, 1);
+    const turn = Math.min(1, Math.abs(sim.playerVelX) / 6);
+    car.current.scale.set(squashX * (1 - turn * 0.035), squashY, 1);
 
-    car.current.position.set(sim.playerX, 0.88 + bob, 0);
+    car.current.position.set(carX, 0.88 + bob, 0);
 
     const tint = playerTint(sim.light);
     material.current.color.setScalar(tint);
 
+    // Swap to the angled sprite early, and only come back once the car is
+    // almost straight (hysteresis), so the turn reads as a pose, not a flicker.
+    const turnThreshold = currentSprite.current === 0 ? 0.22 : 0.12;
     let want = 0;
     if (sim.status === 'playing' && sim.speedKmh > 25) {
-      if (sim.playerVelX < -0.55) want = 1;
-      else if (sim.playerVelX > 0.55) want = 2;
+      if (sim.playerVelX < -turnThreshold) want = 1;
+      else if (sim.playerVelX > turnThreshold) want = 2;
     }
     if (want !== currentSprite.current) {
       currentSprite.current = want;
@@ -144,14 +155,14 @@ export function PlayerCar() {
     }
 
     if (shadow.current) {
-      shadow.current.position.set(sim.playerX, 0.045, 0.62);
-      shadow.current.scale.set(2.55, 1.2 * (1 + speedRatio * 0.55), 1);
+      shadow.current.position.set(carX, 0.045, 0.62);
+      shadow.current.scale.set(2.3, 1.2 * (1 + speedRatio * 0.55), 1);
       (shadow.current.material as THREE.MeshBasicMaterial).opacity = 0.3;
     }
 
     const night = Math.max(0, sim.light - 0.85);
     if (beam.current && beamMaterial.current) {
-      beam.current.position.set(sim.playerX, 0.055, -9);
+      beam.current.position.set(carX, 0.055, -9);
       beam.current.visible = night > 0.12;
       beamMaterial.current.opacity = Math.min(0.5, night * 0.32);
     }
@@ -166,8 +177,8 @@ export function PlayerCar() {
       if (!tail) continue;
       tail.visible = tailVisible;
     }
-    if (tailLeft.current) tailLeft.current.position.set(sim.playerX - 0.58, 0.7, 0.28);
-    if (tailRight.current) tailRight.current.position.set(sim.playerX + 0.58, 0.7, 0.28);
+    if (tailLeft.current) tailLeft.current.position.set(carX - 0.58, 0.7, 0.28);
+    if (tailRight.current) tailRight.current.position.set(carX + 0.58, 0.7, 0.28);
 
     // Dust / sand kicked up on the shoulder, tinted by the biome.
     const biome = biomeFor(sim.day, sim.mode);

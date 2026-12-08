@@ -16,6 +16,27 @@ All shipped versions, in order. The detailed per-version notes live in
 | 1.2.2 | 2026-12-08 | Touch gameplay fix: HUD taps, floating joystick, hands-off drift |
 | 1.2.3 | 2026-12-08 | Joystick edge fix, collision shove instead of vanishing cars |
 | 1.2.4 | 2026-12-08 | Collision knocks the player back; Inertia mode fixed |
+| 1.2.5 | 2026-12-08 | Player car stays upright in curves and inside the guardrail |
+
+---
+
+## 1.2.5 — Player car pose fix
+
+- **Curves:** the flat sprite is no longer rotated like a card. Angled side sprites switch on
+  earlier (with hysteresis) and a subtle width squash sells the weight shift.
+- **Guardrail:** the whole car — body, shadow, beam and tail lights — is visually clamped
+  inside the rail. Physics limits are unchanged.
+- **Android:** `versionCode` 12, service-worker cache `endurance-25d-v1.2.5-2026.12.08`.
+- Verified visually through CDP at 914×411 (upright car in a hard turn; whole car inside the
+  rail at the limit) and 22/22 engine tests.
+- GitHub release: <https://github.com/welloliver1974/endurance-25d/releases/tag/v1.2.5>
+
+| File | SHA-256 |
+|---|---|
+| `Endurance-25D-1.2.5-debug.apk` | `135efdf22a88b5b406e7ea93978704039bd15bc89668d537decbb01fa170f1fa` |
+| `Endurance-25D-1.2.5-windows-x64.msi` | `02b78bc5aad40c77dc56189275dc5285386dda2aabb1fb473f882012f3a8dc58` |
+| `Endurance-25D-1.2.5-windows-x64-setup.exe` | `a23a31047bf23cf7a6d4df08b3dee5be10333b6f825b8c65c37b68239d32abb4` |
+| `Endurance-25D-1.2.5-windows-x64-portable.exe` | `9b4bdb0f879c9d0a0998445fa3bf315a878d7e0b861762a11dc9b7dd0c79e127` |
 
 ---
 

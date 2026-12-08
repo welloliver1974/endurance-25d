@@ -1,6 +1,27 @@
 # Changelog
 
-All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, V1.2.1 fixes the responsive layout on Android phones and tablets, V1.2.2 fixes touch gameplay (HUD taps, joystick and hands-off drift), V1.2.3 fixes the joystick pulling left and cars vanishing on contact, and V1.2.4 makes a collision knock the player back and fixes the Inertia mode.
+All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, V1.2.1 fixes the responsive layout on Android phones and tablets, V1.2.2 fixes touch gameplay (HUD taps, joystick and hands-off drift), V1.2.3 fixes the joystick pulling left and cars vanishing on contact, V1.2.4 makes a collision knock the player back and fixes the Inertia mode, and V1.2.5 stops the player car looking square in curves and clipping through the guardrail.
+
+## [1.2.5] — 2026-12-08
+
+### Fixed
+
+- **Car no longer looks square in curves:** the flat sprite is no longer rotated like a card. The turn is shown by the angled side sprites (switched on earlier, with hysteresis so they do not flicker) plus a subtle width squash for weight shift.
+- **Car no longer pokes through the guardrail:** the whole car (body, shadow, beam and tail lights) is visually clamped inside the rail, even though the physics limit is unchanged. The shadow was also narrowed so it does not cross the rail.
+
+### Changed
+
+- Version **1.2.5**, Android `versionCode` 12, new service-worker cache (`endurance-25d-v1.2.5-2026.12.08`).
+
+### Verification
+
+- `npx tsc --noEmit` — clean.
+- `npm test` — **22/22** tests passed (physics unchanged).
+- Visual check through Chrome DevTools Protocol at 914×411: with a strong lateral velocity the car stays upright and unrotated; at the guardrail limit the whole car body stays inside the rail.
+
+### Artifacts
+
+See `dist-builds/SHA256SUMS.txt` for the 1.2.5 hashes.
 
 ## [1.2.4] — 2026-12-08
 

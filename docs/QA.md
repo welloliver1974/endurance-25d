@@ -1,6 +1,6 @@
-# QA and release evidence — Endurance 25D 1.2.4
+# QA and release evidence — Endurance 25D 1.2.5
 
-This document records how the 1.2.4 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
+This document records how the 1.2.5 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
 
 ## Automated checks
 
@@ -9,8 +9,20 @@ This document records how the 1.2.4 build was verified. Commands were run on Win
 | Deterministic engine + traffic suite | `npm test` | **22/22 passed** |
 | TypeScript | `npx tsc --noEmit` | clean, no diagnostics |
 | Static web export | `npm run build` | success, `out/` |
-| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.30 MB, `versionCode 11` / `versionName 1.2.4` |
+| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.30 MB, `versionCode 12` / `versionName 1.2.5` |
 | Windows bundles | `npm run desktop:build` | MSI 3.70 MiB, NSIS setup 2.69 MiB, portable EXE 9.55 MB |
+
+## Player car pose verification (1.2.5)
+
+Checked visually through the Chrome DevTools Protocol at 914×411, with poses driven through the dev-only `window.__endurance` hook.
+
+| Check | Evidence |
+|---|---|
+| Curve | Strong lateral velocity (`playerVelX -3` at 180 km/h): the car stays upright, no card rotation; the angled sprite and a subtle width squash carry the turn |
+| Guardrail | Physics at the rail limit (`playerX 5.25`): the whole car body, shadow and lights stay inside the rail (visual clamp at `GUARDRAIL_EDGE - 1.2`) |
+
+The 1.2.4 evidence below still applies to collision and speed modes.
+
 
 ## Collision and speed-mode verification (1.2.4)
 
