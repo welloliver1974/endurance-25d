@@ -1,7 +1,7 @@
 # Endurance 25D — registro consolidado do projeto
 
-> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.2.3**.
-> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.2.3`
+> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.2.4**.
+> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.2.4`
 > Plano mestre original: `C:\Users\welld\.opencode\plan\PLAN_V1_MESTRE_enduro.md`
 
 ---
@@ -31,7 +31,7 @@ Criar o remaster 2.5D **Endurance 25D** do clássico de corrida, no padrão de p
 - **Áudio:** 100% procedural via Web Audio (motor de 5 marchas, derrapagem, colisões, passagens, fanfarra).
 - **Colisão:** nunca encerra a corrida; raspão mantém 86% da velocidade, batida traseira mantém 68%, cooldown de 0,85 s, sem empurrão/teleporte.
 - **Teclado:** esquema selecionável em Ajustes → Teclado (`KeyScheme`): **WASD** (padrão; A/D vira, W/S acelera/freia), **Direcionais** (←/→ vira, ↑/↓ acelera/freia) e **Híbrido** (←/→ vira, W/S acelera/freia). A escolha é persistida e aplicada em tempo real via `input.setKeyScheme`.
-- **Modo de velocidade:** selecionável em Ajustes → Velocidade (`SpeedMode`): **Inércia** (padrão; soltar os pedais reduz a velocidade em `COAST_DRAG_KMH_S`) ou **Segurar** (soltar mantém a velocidade atual; acelerar/frear parte dela). Aplicado via `engine.setSpeedMode`, sem alterar colisão, acostamento ou velocidade máxima.
+- **Modo de velocidade:** selecionável em Ajustes → Velocidade (`SpeedMode`): **Inércia** (padrão; soltar os pedais mantém a velocidade) ou **Segurar** (soltar reduz a velocidade em `COAST_DRAG_KMH_S`; acelerar/frear parte da velocidade atual). Aplicado via `engine.setSpeedMode`, sem alterar colisão, acostamento ou velocidade máxima.
 
 ## 3. Decisões técnicas
 
@@ -108,6 +108,7 @@ dist-builds/           artefatos de release (ignorado no git)
 17. **Pacote 1.2.1 — responsivo Android:** título com rolagem, menu centralizado e duas colunas em paisagem curta (≤560 px de altura); painéis com cabeçalho fixo e corpo rolável; ajustes com quebra de linha; HUD e botões com piso de 10–14 px de borda segura; aviso de rotação só em celular no título e pausa automática em tablet; `resizeableActivity="true"`; 19/19 testes e rebuild Web/Android/Windows.
 18. **Pacote 1.2.2 — jogabilidade de toque:** o overlay transparente dos controles deixou de engolir os toques (camada `pointer-events-none`, só joystick e pedais capturam), então pausa e som voltam a funcionar com alvo de 44×40 px; joystick flutuante (anel sob o dedo, knob acompanhando, zona morta de 10%, curso de 36 px e retorno ao centro) vira padrão para todos com migração única e opção "Botões" ampliada (84/88/100 px); força centrífuga cai de 5,0 para 1,2 e uma assistência de faixa assenta o carro quando a direção é solta; 20/20 testes e rebuild Web/Android/Windows.
 19. **Pacote 1.2.3 — joystick e colisão:** a origem da direção passa a ser o toque real (antes era presa para dentro da zona, então o dedo na borda esquerda virava volante fixo à esquerda) e o knob usa o helper puro `stickFromDrag()` (curso 36 px, zona morta 10%); a assistência de faixa agora também cancela a força da curva sem direção; carro atingido não some nem é destruído: é empurrado de lado (3,6 m/s por 1,1 s), balança, solta faísca e fumaça, fica marcado como atingido (nunca pontua) e só recicla atrás da câmera; troca de faixa que cortaria o jogador (TTC < 1,6 s) é recusada; 22/22 testes, validação CDP em 914×411 e 780×360 e rebuild Web/Android/Windows.
+20. **Pacote 1.2.4 — recuo na batida e Inércia:** o carro da frente não é mais empurrado, acelerado nem destruído (só balança com faísca e fumaça, mantendo faixa e velocidade); o jogador é quem recua: bateu atrás, cai para 55% da velocidade do carro à frente por 0,7 s e o acelerador não cancela o recuo, então a distância volta a abrir; o carro atingido nunca pontua. A opção **Inércia** passou a significar inércia de verdade (soltar o acelerador mantém a velocidade) e **Segurar** é a que deixa o carro perder velocidade; saves antigos migram uma vez (`speedModeV2`) mantendo a opção escolhida; 22/22 testes, validação CDP e rebuild Web/Android/Windows.
 
 ## 6. Builds e artefatos
 
@@ -115,20 +116,20 @@ Pasta: `dist-builds/`
 
 | Arquivo | Tamanho |
 |---|---|
-| `Endurance-25D-1.2.3-debug.apk` | 6,30 MB |
-| `Endurance-25D-1.2.3-windows-x64.msi` | 3,70 MiB |
-| `Endurance-25D-1.2.3-windows-x64-setup.exe` | 2,69 MiB |
-| `Endurance-25D-1.2.3-windows-x64-portable.exe` | 9,55 MB |
-| `SHA256SUMS.txt` | hashes SHA-256 (1.2.3 e 1.2.2) |
+| `Endurance-25D-1.2.4-debug.apk` | 6,30 MB |
+| `Endurance-25D-1.2.4-windows-x64.msi` | 3,70 MiB |
+| `Endurance-25D-1.2.4-windows-x64-setup.exe` | 2,69 MiB |
+| `Endurance-25D-1.2.4-windows-x64-portable.exe` | 9,55 MB |
+| `SHA256SUMS.txt` | hashes SHA-256 (1.2.4 a 1.2.2) |
 
-**SHA-256 (1.2.3):**
+**SHA-256 (1.2.4):**
 
 | Arquivo | SHA-256 |
 |---|---|
-| `Endurance-25D-1.2.3-debug.apk` | `0c5eb766ebae80cc53e1485470e7eadf0f7591ea8fb165d3e10ec7438c7f6353` |
-| `Endurance-25D-1.2.3-windows-x64.msi` | `2f0ef2c286af755e03abee1526f87f8a4c09cd83b0bb7ba254530ab3e5c5ba9d` |
-| `Endurance-25D-1.2.3-windows-x64-portable.exe` | `11a3b292746c55f60a432ff097f3d77c8397879bf65a3904a360574e76d106b9` |
-| `Endurance-25D-1.2.3-windows-x64-setup.exe` | `612766c1bb32e13f946a45023f59651705576577ed22d21cc11c1c74131bb1e9` |
+| `Endurance-25D-1.2.4-debug.apk` | `7adbe86bbe0222ded6c6d1c3c4492afd7261f24ff25f1c859ac20db6a16756f0` |
+| `Endurance-25D-1.2.4-windows-x64.msi` | `aa4cd91bf59660e0e0e86522e65695bb85c5a4b961aa37f6d28c4799d1cd2e25` |
+| `Endurance-25D-1.2.4-windows-x64-portable.exe` | `30d3263b613c4277c07ec53eaa108ff4af6dc5ecad26f85f43a493594ee7ab5d` |
+| `Endurance-25D-1.2.4-windows-x64-setup.exe` | `967fce42a952cbb27d475ab3b8e1ab7b0a992a38a3cf1e85abeadb6d913c2f38` |
 
 **Web/PWA:** `out/` (export estático). Servir com `node scripts/serve-out.mjs 3010`.
 **Android:** `npm run android:debug` (requer JDK 21 + SDK 36).
@@ -144,7 +145,7 @@ Pasta: `dist-builds/`
 - **Android:** `npm run android:debug` → BUILD SUCCESSFUL (JDK 21 / SDK 36); APK 6,60 MB.
 - **Windows:** `npm run desktop:build` → MSI 3,69 MiB, NSIS 2,69 MiB, portátil 10,0 MB.
 - **Teclado (1.1.1):** `KeyScheme` persistido em `Settings`, aplicado via `input.setKeyScheme`; UI em Ajustes → Teclado (WASD / Direcionais / Híbrido).
-- **Velocidade (1.1.2):** `SpeedMode` persistido em `Settings` (`coast` padrão / `hold`), aplicado via `engine.setSpeedMode`; UI em Ajustes → Velocidade (Inércia / Segurar). Teste dedicado na suíte.
+- **Velocidade (1.1.2, corrigido em 1.2.4):** `SpeedMode` persistido em `Settings` (`inertia` padrão / `coast`), aplicado via `engine.setSpeedMode`; UI em Ajustes → Velocidade (Inércia / Segurar). Teste dedicado na suíte.
 - **Dificuldade (1.1.3):** metas 150/220 e bandas de tráfego mais lentas; espaçamento ~27 m (D1) e ~20 m (D2–5), ~25–30% menos carros na tela.
 - **Guardrail (1.1.4):** limite lateral em `GUARDRAIL_LIMIT` (5,25 m), deslize lateral zerado no contato e raspão de 1,5% a cada 0,45 s, com faísca/tremor leve; teste dedicado garante que o carro não atravessa o trilho e volta à pista.
 - **Passe visual (1.2.0):** lanternas de freio, sombra esticada, squash de impacto, inclinação suavizada, poeira no acostamento, marcas de pneu, brilho molhado noturno, quarta camada de colinas, flores, postes, pássaros, neon na cidade, terceira linha de espuma, cintilância do sol e gaivotas.

@@ -469,17 +469,17 @@ function SettingsScreen() {
           <div className="segmented">
             <button
               type="button"
+              className={settings.speedMode === 'inertia' ? 'on' : ''}
+              onClick={() => setSpeedMode('inertia')}
+            >
+              {t(lang, 'settings.speedInertia')}
+            </button>
+            <button
+              type="button"
               className={settings.speedMode === 'coast' ? 'on' : ''}
               onClick={() => setSpeedMode('coast')}
             >
               {t(lang, 'settings.speedCoast')}
-            </button>
-            <button
-              type="button"
-              className={settings.speedMode === 'hold' ? 'on' : ''}
-              onClick={() => setSpeedMode('hold')}
-            >
-              {t(lang, 'settings.speedHold')}
             </button>
           </div>
         </div>

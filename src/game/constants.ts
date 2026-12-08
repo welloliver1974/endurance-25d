@@ -61,7 +61,10 @@ export const LANE_CHANGE_MIN_BEHIND = 20;
 
 export const COLLISION_COOLDOWN = 0.85;
 export const SIDE_COLLISION_KEEP = 0.86;
-export const REAR_COLLISION_KEEP = 0.68;
+/** How long the player is knocked back after a rear-end (throttle cannot cancel it). */
+export const KNOCKBACK_TIME = 0.7;
+/** Player speed after a rear-end, as a fraction of the slower car's speed. */
+export const KNOCKBACK_SPEED_FACTOR = 0.55;
 
 export const PLAYER_SPRITE_SIZE = 2.6;
 export const OPPONENT_SPRITE_SIZE = 2.2;

@@ -14,8 +14,8 @@ export type Phase = 'day' | 'sunset' | 'night';
 export type WeatherKind = 'clear' | 'snow' | 'fog';
 export type ControlScheme = 'buttons' | 'drag';
 export type KeyScheme = 'wasd' | 'arrows' | 'hybrid';
-/** 'coast' slows the car when no pedal is held; 'hold' keeps the current speed. */
-export type SpeedMode = 'coast' | 'hold';
+/** 'inertia' keeps the current speed when no pedal is held; 'coast' lets it slow down. */
+export type SpeedMode = 'inertia' | 'coast';
 export type GraphicsQuality = 'high' | 'low';
 
 export interface InputState {
@@ -39,10 +39,8 @@ export interface TrafficCar {
   signal: number;
   targetLane: number;
   spawnFlash: number;
-  /** Seconds left in the post-impact swerve (0 = driving normally). */
+  /** Seconds left in the post-impact wobble (0 = driving normally). */
   hitTime: number;
-  /** -1 pushes the car left, +1 pushes it right. */
-  hitDir: number;
 }
 
 export interface IcePatch {

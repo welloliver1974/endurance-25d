@@ -148,8 +148,13 @@ test('collisions cost speed but never end the run', () => {
   engine.update(1 / 60, full);
   assert.equal(engine.status, 'playing');
   assert.equal(engine.collisions, before + 1);
-  assert.ok(engine.speedKmh > 150, `speed after impact: ${engine.speedKmh}`);
-  assert.ok(engine.speedKmh < 200, `speed after impact: ${engine.speedKmh}`);
+  assert.ok(
+    engine.speedKmh < car!.speed,
+    `the player must fall behind the car ahead (${engine.speedKmh.toFixed(0)} vs ${car!.speed})`,
+  );
+  assert.ok(engine.speedKmh > 40, `a knockback is not a full stop: ${engine.speedKmh}`);
+  assert.equal(car!.active, true, 'the car ahead survives the contact');
+  assert.equal(car!.speed, 140, 'the car ahead keeps its speed');
 });
 
 test('the shoulder caps speed and the ice drops grip', () => {
@@ -171,7 +176,7 @@ test('the shoulder caps speed and the ice drops grip', () => {
   assert.equal(sim.onIce, true);
 });
 
-test('speed mode: coast bleeds speed, hold keeps it', () => {
+test('speed mode: inertia keeps the speed, coast bleeds it', () => {
   const engine = new EnduranceEngine();
   begin(engine, 1);
   // Empty road: we are testing longitudinal physics, not traffic.
@@ -181,40 +186,39 @@ test('speed mode: coast bleeds speed, hold keeps it', () => {
     for (let i = 0; i < Math.round(seconds * 60); i++) engine.update(1 / 60, input);
   };
 
-  // Coast (default): releasing the pedals slows the car down.
-  assert.equal(engine.speedMode, 'coast');
+  // Inertia (default): releasing the pedals keeps the speed.
+  assert.equal(engine.speedMode, 'inertia');
   step(0.6, full);
   const fast = engine.speedKmh;
   step(0.6, idle);
-  assert.ok(engine.speedKmh < fast - 15, `coast should bleed speed (${fast} -> ${engine.speedKmh})`);
+  assert.equal(engine.speedKmh, fast, 'inertia keeps the speed');
 
-  // Hold: the current speed sticks until a pedal is used again.
-  engine.setSpeedMode('hold');
+  // Coast: releasing the pedals slows the car down.
+  engine.setSpeedMode('coast');
   step(0.6, full);
-  const held = engine.speedKmh;
-  step(0.6, idle);
-  assert.equal(engine.speedKmh, held, 'hold keeps the speed');
-  step(0.3, full);
   const faster = engine.speedKmh;
-  assert.ok(faster > held, 'accelerating builds from the held speed');
   step(0.6, idle);
-  assert.equal(engine.speedKmh, faster, 'hold keeps the newer speed');
+  assert.ok(
+    engine.speedKmh < faster - 15,
+    `coast should bleed speed (${faster} -> ${engine.speedKmh})`,
+  );
 
-  // Brake, then release: the lower speed is kept.
+  // Brake, then release back in inertia: the lower speed is kept.
+  engine.setSpeedMode('inertia');
   step(0.4, { steer: 0, throttle: 0, brake: 1 });
   const braked = engine.speedKmh;
   assert.ok(braked < faster, 'brake lowers speed');
   step(0.6, idle);
-  assert.equal(engine.speedKmh, braked, 'hold keeps the braked speed');
+  assert.equal(engine.speedKmh, braked, 'inertia keeps the braked speed');
 });
 
 test('the guardrail keeps the car on the road and scrapes speed', () => {
   const engine = new EnduranceEngine();
   begin(engine, 1);
-  // Empty road and hold mode: isolate the rail from traffic and coast drag.
+  // Empty road and inertia mode: isolate the rail from traffic and coast drag.
   engine.config.visibleTarget = 0;
   for (const car of engine.traffic.cars) car.active = false;
-  engine.setSpeedMode('hold');
+  engine.setSpeedMode('inertia');
   engine.speedKmh = 200;
   engine.playerX = 0;
   engine.playerVelX = 0;
@@ -236,7 +240,7 @@ test('releasing the steering settles into the current lane', () => {
   begin(engine, 1);
   engine.config.visibleTarget = 0;
   for (const car of engine.traffic.cars) car.active = false;
-  engine.setSpeedMode('hold');
+  engine.setSpeedMode('inertia');
   engine.speedKmh = 200;
   engine.playerX = LANE_X[2];
   engine.playerVelX = 0;
@@ -445,7 +449,7 @@ test('touching the joystick near the screen edge never steers', () => {
   assert.ok(stickFromDrag(-18).steer < -0.3 && stickFromDrag(-18).steer > -0.5);
 });
 
-test('a hit car is shoved, not destroyed, and never scores a pass', () => {
+test('a hit car keeps its lane and speed, and never scores a pass', () => {
   const engine = new EnduranceEngine();
   begin(engine, 2);
   engine.config.visibleTarget = 0;
@@ -460,32 +464,48 @@ test('a hit car is shoved, not destroyed, and never scores a pass', () => {
     lane: 1,
     targetLane: 1,
     x: 0,
-    distanceAhead: 0.4,
+    distanceAhead: 5,
     speed: 55,
     baseSpeed: 55,
     counted: false,
     changing: false,
     hitTime: 0,
-    hitDir: 0,
+    laneTimer: 99,
+    signal: 0,
+    spawnFlash: 0,
   });
 
   const passesBefore = engine.carsPassed;
   const collisionsBefore = engine.collisions;
-  engine.update(1 / 60, full);
+  let collided = false;
+  for (let i = 0; i < 120 && !collided; i++) {
+    engine.update(1 / 60, full);
+    collided = engine.collisions > collisionsBefore;
+  }
 
-  assert.equal(engine.collisions, collisionsBefore + 1);
-  assert.equal(car.counted, true, 'a hit car cannot be counted as a clean pass');
+  assert.ok(collided, 'the cars must collide');
   assert.equal(car.active, true, 'the car must not be destroyed by the contact');
-  assert.ok(car.hitTime > 0.5, 'the impact reaction must be armed');
-  assert.ok(car.speed > 120, `the hit car should be knocked forward (${car.speed.toFixed(0)} km/h)`);
+  assert.equal(car.lane, 1, 'the car stays in its lane');
+  assert.equal(car.x, 0, 'the car is not shoved sideways');
+  assert.equal(car.speed, 55, 'the car ahead keeps its cruising speed');
+  assert.equal(car.counted, true, 'a hit car cannot be counted as a clean pass');
+  assert.ok(car.hitTime > 0, 'the wobble is armed');
+  assert.ok(
+    engine.speedKmh < car.speed,
+    `the player must fall behind the car ahead (${engine.speedKmh.toFixed(0)} vs ${car.speed} km/h)`,
+  );
 
-  // The shove is visible for a few frames before the faster player pulls away.
-  for (let i = 0; i < 6; i++) engine.update(1 / 60, full);
-  assert.ok(Math.abs(car.x) > 0.1, `the hit car should be shoved sideways (${car.x.toFixed(2)} m)`);
+  // The gap opens while the player is knocked back: the car pulls away.
+  const gapAfterHit = car.distanceAhead;
+  for (let i = 0; i < 30; i++) engine.update(1 / 60, full);
+  assert.ok(
+    car.distanceAhead > gapAfterHit,
+    `the car ahead must pull away (${gapAfterHit.toFixed(1)} -> ${car.distanceAhead.toFixed(1)} m)`,
+  );
+  assert.equal(car.active, true, 'the car is still on the road');
 
   for (let i = 0; i < 300; i++) engine.update(1 / 60, full);
   assert.equal(engine.carsPassed, passesBefore, 'a hit car must never award a pass');
-  assert.equal(engine.carsPassed, 0);
 });
 
 /* --------------------------------------------------------------- runner */

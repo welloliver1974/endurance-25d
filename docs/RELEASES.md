@@ -15,6 +15,30 @@ All shipped versions, in order. The detailed per-version notes live in
 | 1.2.1 | 2026-12-08 | Responsive Android fix (phones and tablets) |
 | 1.2.2 | 2026-12-08 | Touch gameplay fix: HUD taps, floating joystick, hands-off drift |
 | 1.2.3 | 2026-12-08 | Joystick edge fix, collision shove instead of vanishing cars |
+| 1.2.4 | 2026-12-08 | Collision knocks the player back; Inertia mode fixed |
+
+---
+
+## 1.2.4 — Collision bounce and Inertia fix
+
+- **Collision:** the car ahead is never shoved, sped up or destroyed. It keeps its lane and
+  speed; the player bounces back below its speed for 0.7 s, so the gap opens again. No pass is
+  scored for a hit car.
+- **Inércia:** releasing the accelerator now keeps the speed. **Segurar** is the option that
+  lets the car slow down.
+- Existing saves are migrated once (`speedModeV2`), keeping the option the player picked.
+- **Android:** `versionCode` 11, service-worker cache `endurance-25d-v1.2.4-2026.12.08`.
+- Verified through CDP: migration and Settings mapping checked, Inércia held 191 km/h for 2 s,
+  Segurar dropped 253 → 201 km/h, a forced hit grew the gap 2.45 → 9.18 m with no pass scored;
+  22/22 engine tests.
+- GitHub release: <https://github.com/welloliver1974/endurance-25d/releases/tag/v1.2.4>
+
+| File | SHA-256 |
+|---|---|
+| `Endurance-25D-1.2.4-debug.apk` | `7adbe86bbe0222ded6c6d1c3c4492afd7261f24ff25f1c859ac20db6a16756f0` |
+| `Endurance-25D-1.2.4-windows-x64.msi` | `aa4cd91bf59660e0e0e86522e65695bb85c5a4b961aa37f6d28c4799d1cd2e25` |
+| `Endurance-25D-1.2.4-windows-x64-setup.exe` | `967fce42a952cbb27d475ab3b8e1ab7b0a992a38a3cf1e85abeadb6d913c2f38` |
+| `Endurance-25D-1.2.4-windows-x64-portable.exe` | `30d3263b613c4277c07ec53eaa108ff4af6dc5ecad26f85f43a493594ee7ab5d` |
 
 ---
 

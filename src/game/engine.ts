@@ -11,6 +11,8 @@ import {
   GUARDRAIL_SCRAPE_COOLDOWN,
   GUARDRAIL_SCRAPE_KEEP,
   ICE_GRIP,
+  KNOCKBACK_SPEED_FACTOR,
+  KNOCKBACK_TIME,
   LANE_ASSIST,
   LANE_ASSIST_DAMP,
   LANE_X,
@@ -20,7 +22,6 @@ import {
   OFFROAD_GRIP,
   OFFROAD_MAX_FACTOR,
   PASS_SCORE,
-  REAR_COLLISION_KEEP,
   ROAD_HALF_WIDTH,
   ROLLING_START_KMH,
   SIDE_COLLISION_KEEP,
@@ -101,7 +102,9 @@ export class EnduranceEngine {
   topSpeed = 0;
   seed = 1;
   campaignSeed = 1;
-  speedMode: SpeedMode = 'coast';
+  speedMode: SpeedMode = 'inertia';
+  /** Seconds left of the post-impact knockback (throttle cannot cancel it). */
+  knockbackTime = 0;
   ice: IcePatch[] = [];
   weather: WeatherEvent[] = [];
   readonly traffic = new TrafficDirector();
@@ -109,6 +112,7 @@ export class EnduranceEngine {
   private accumulator = 0;
   private collisionCooldown = 0;
   private railCooldown = 0;
+  private knockbackSpeed = 0;
   private rng: () => number = mulberry32(1);
   private events: GameEvent[] = [];
   private lowTimeSecond = 0;
@@ -135,8 +139,8 @@ export class EnduranceEngine {
   }
 
   /**
-   * 'coast' (default) lets the car slow down when no pedal is held.
-   * 'hold' keeps the current speed until the player accelerates or brakes again.
+   * 'inertia' keeps the current speed when no pedal is held (freewheel);
+   * 'coast' lets the car slow down until a pedal is used again.
    */
   setSpeedMode(mode: SpeedMode): void {
     this.speedMode = mode;
@@ -155,6 +159,8 @@ export class EnduranceEngine {
     this.playerX = 0;
     this.playerVelX = 0;
     this.speedKmh = 0;
+    this.knockbackTime = 0;
+    this.knockbackSpeed = 0;
     this.gear = 0;
     this.rpm = 0;
     this.curve = this.config.city ? 0.35 : 0.22;
@@ -201,6 +207,8 @@ export class EnduranceEngine {
     this.accumulator = 0;
     this.collisionCooldown = 0;
     this.railCooldown = 0;
+    this.knockbackTime = 0;
+    this.knockbackSpeed = 0;
     this.lowTimeSecond = 0;
     this.topSpeed = ROLLING_START_KMH;
     this.lastCountdown = 4;
@@ -337,9 +345,13 @@ export class EnduranceEngine {
     // Longitudinal physics.
     const throttle = clamp(input.throttle, 0, 1);
     const brake = clamp(input.brake, 0, 1);
+    this.knockbackTime = Math.max(0, this.knockbackTime - dt);
     if (throttle > 0.05) this.speedKmh += ACCEL_KMH_S * throttle * dt;
     else if (brake > 0.05) this.speedKmh -= BRAKE_KMH_S * brake * dt;
     else if (this.speedMode === 'coast') this.speedKmh -= COAST_DRAG_KMH_S * dt;
+    // After a rear-end the player is knocked back below the car ahead: the
+    // throttle cannot cancel it, so the opponent actually pulls away.
+    if (this.knockbackTime > 0) this.speedKmh = Math.min(this.speedKmh, this.knockbackSpeed);
 
     const maxSpeed = MAX_SPEED_KMH * (this.offroad ? OFFROAD_MAX_FACTOR : 1);
     if (this.speedKmh > maxSpeed) this.speedKmh = Math.max(maxSpeed, this.speedKmh - 120 * dt);
@@ -423,9 +435,19 @@ export class EnduranceEngine {
       onCollision: (car, intensity, rear) => {
         if (this.collisionCooldown > 0) return;
         this.collisionCooldown = COLLISION_COOLDOWN;
-        const keep = rear ? REAR_COLLISION_KEEP : SIDE_COLLISION_KEEP;
-        this.speedKmh = Math.max(0, this.speedKmh * (1 - (1 - keep) * intensity));
-        this.playerVelX += (car.x >= this.playerX ? 1 : -1) * (rear ? 0.9 : 1.3);
+        if (rear) {
+          // Bounce back: the car ahead is left untouched, and the player drops
+          // below its speed for a short window so the gap opens again.
+          this.knockbackTime = KNOCKBACK_TIME;
+          this.knockbackSpeed = Math.max(
+            18,
+            Math.min(this.speedKmh, car.speed) * KNOCKBACK_SPEED_FACTOR,
+          );
+          this.speedKmh = Math.min(this.speedKmh, this.knockbackSpeed);
+        } else {
+          this.speedKmh = Math.max(0, this.speedKmh * (1 - (1 - SIDE_COLLISION_KEEP) * intensity));
+          this.playerVelX += (car.x >= this.playerX ? 1 : -1) * 1.3;
+        }
         this.collisions += 1;
         this.cleanDay = false;
         this.push({ type: 'collision', value: intensity });

@@ -1,6 +1,6 @@
-# QA and release evidence — Endurance 25D 1.2.3
+# QA and release evidence — Endurance 25D 1.2.4
 
-This document records how the 1.2.3 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
+This document records how the 1.2.4 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
 
 ## Automated checks
 
@@ -8,9 +8,24 @@ This document records how the 1.2.3 build was verified. Commands were run on Win
 |---|---|---|
 | Deterministic engine + traffic suite | `npm test` | **22/22 passed** |
 | TypeScript | `npx tsc --noEmit` | clean, no diagnostics |
-| Static web export | `npm run build` | success, `out/`, First Load JS **110 kB** |
-| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.30 MB, `versionCode 10` / `versionName 1.2.3` |
+| Static web export | `npm run build` | success, `out/` |
+| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.30 MB, `versionCode 11` / `versionName 1.2.4` |
 | Windows bundles | `npm run desktop:build` | MSI 3.70 MiB, NSIS setup 2.69 MiB, portable EXE 9.55 MB |
+
+## Collision and speed-mode verification (1.2.4)
+
+Driven through the Chrome DevTools Protocol against the dev server at 914×411 with touch emulation. The engine was read through the dev-only `window.__endurance` hook.
+
+| Check | Evidence |
+|---|---|
+| Inertia/Hold migration | Old save with Inércia (`speedMode: 'coast'`) loaded as `inertia`, `speedModeV2 true`, engine `inertia` |
+| Settings mapping | Tapping **Segurar** set `coast`; tapping **Inércia** set `inertia` |
+| Inércia | Released the accelerator at **191.4 km/h**; after 2 s still **191.4 km/h** |
+| Segurar | Released at **252.7 km/h**; after 1.5 s **201.2 km/h** |
+| Collision | Forced rear-end: player dropped to **30.3 km/h** (car at 55), car stayed `active`, lane 1, `x=0`, 55 km/h, `counted true`; after 0.67 s the gap grew **2.45 → 9.18 m** and `carsPassed` did not change |
+
+The 1.2.3 evidence below still applies to the joystick edge and HUD targets.
+
 
 ## Touch gameplay verification (1.2.3)
 

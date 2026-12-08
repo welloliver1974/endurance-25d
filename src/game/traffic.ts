@@ -39,7 +39,6 @@ function makeCar(): TrafficCar {
     targetLane: 1,
     spawnFlash: 0,
     hitTime: 0,
-    hitDir: 0,
   };
   return car;
 }
@@ -60,7 +59,6 @@ function resetCar(car: TrafficCar): void {
   car.signal = 0;
   car.spawnFlash = 0;
   car.hitTime = 0;
-  car.hitDir = 0;
 }
 
 /**
@@ -298,23 +296,14 @@ export class TrafficDirector {
       if (car.distanceAhead > DRAW_DISTANCE + 12) car.active = false;
     }
 
-    // 1b. Impact reaction: a car that has just been hit swerves away, loses
-    // speed, then eases back into its own lane. It never disappears on contact,
-    // so a collision reads as a shove instead of a ghost hit.
+    // 1b. Impact reaction: the hit car only wobbles (the visual is driven by
+    // hitTime). It keeps its lane, its speed and its place on the road: the
+    // player is the one who bounces back, so the opponent is never shoved
+    // aside or destroyed.
     for (const car of this.cars) {
       if (!car.active) continue;
       if (car.hitTime > 0) {
-        car.hitTime -= dt;
-        // Shoved all the way out of the racing line (shoulder/outer lane), so
-        // the player drives past it instead of bumping the same car again.
-        car.x = clamp(
-          car.x + car.hitDir * 3.6 * dt,
-          -(ROAD_HALF_WIDTH - 0.9),
-          ROAD_HALF_WIDTH - 0.9,
-        );
-        // Knocked forward by the impact, then it settles back to its cruising speed.
-        car.speed += (car.baseSpeed - car.speed) * Math.min(1, dt * 1.7);
-        if (car.hitTime <= 0) car.speed = car.baseSpeed;
+        car.hitTime = Math.max(0, car.hitTime - dt);
       } else if (!car.changing && Math.abs(car.x - LANE_X[car.lane]) > 0.02) {
         car.x += (LANE_X[car.lane] - car.x) * Math.min(1, dt * 2.2);
       }
@@ -394,16 +383,20 @@ export class TrafficDirector {
       const intensity = clamp(Math.abs(playerSpeedKmh - car.speed) / 110, 0.2, 1);
       callbacks.onCollision(car, intensity, rear);
 
-      // Shove the opponent out of the way instead of letting the player drive
-      // through it. A hit car is not scored as a clean pass.
-      const side = Math.sign(car.x - playerX);
+      // The opponent is never destroyed, shoved or sped up: it is marked as
+      // hit (so it cannot score a pass) and wobbles for a moment. The player
+      // bounces back, which is what opens the gap again.
       car.counted = true;
       car.changing = false;
-      car.hitTime = 1.1;
-      car.hitDir = side !== 0 ? side : car.lane === 0 ? -1 : car.lane === 2 ? 1 : playerX >= 0 ? 1 : -1;
-      // Knocked forward by the impact so it stays visible while it swerves,
-      // then it settles back to its cruising speed.
-      car.speed = Math.min(200, Math.max(car.speed * 0.55, playerSpeedKmh * 0.9));
+      car.hitTime = 0.5;
+      if (rear) {
+        // Solid body: the car ahead cannot end up behind the player through
+        // the contact itself.
+        const minGap = CAR_HALF_LENGTH + 0.45;
+        if (car.distanceAhead < minGap && car.distanceAhead > -minGap) {
+          car.distanceAhead = minGap;
+        }
+      }
       break;
     }
 

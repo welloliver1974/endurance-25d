@@ -24,6 +24,8 @@ export interface Settings {
   controlSchemeV2: boolean;
   keyScheme: KeyScheme;
   speedMode: SpeedMode;
+  /** Set once the 1.2.4 Inertia/Hold label fix has been applied to an existing save. */
+  speedModeV2: boolean;
 }
 
 export interface Progress {
@@ -72,7 +74,8 @@ const DEFAULT_SETTINGS: Settings = {
   controlScheme: 'drag',
   controlSchemeV2: true,
   keyScheme: 'wasd',
-  speedMode: 'coast',
+  speedMode: 'inertia',
+  speedModeV2: true,
 };
 
 const DEFAULT_PROGRESS: Progress = {
@@ -115,6 +118,16 @@ function sanitize(raw: unknown): PersistedData {
       ? 'buttons'
       : 'drag'
     : 'drag';
+  // 1.2.4 fixes the Inertia/Hold labels: the old stored value was inverted
+  // relative to what the player picked. Swap it once so the chosen option
+  // keeps its meaning (old 'coast' was shown as Inércia, old 'hold' as Segurar).
+  const speedMigrated = bool(settingsRaw.speedModeV2, false);
+  const storedSpeed: SpeedMode = settingsRaw.speedMode === 'coast' ? 'coast' : 'inertia';
+  const speedMode: SpeedMode = speedMigrated
+    ? storedSpeed
+    : storedSpeed === 'coast'
+      ? 'inertia'
+      : 'coast';
   const settings: Settings = {
     language: settingsRaw.language === 'en' ? 'en' : 'pt',
     isMuted: bool(settingsRaw.isMuted, DEFAULT_SETTINGS.isMuted),
@@ -129,7 +142,8 @@ function sanitize(raw: unknown): PersistedData {
         : settingsRaw.keyScheme === 'hybrid'
           ? 'hybrid'
           : 'wasd',
-    speedMode: settingsRaw.speedMode === 'hold' ? 'hold' : 'coast',
+    speedMode,
+    speedModeV2: true,
   };
 
   const progressRaw = (data.progress ?? {}) as Record<string, unknown>;

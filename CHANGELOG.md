@@ -1,6 +1,29 @@
 # Changelog
 
-All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, V1.2.1 fixes the responsive layout on Android phones and tablets, V1.2.2 fixes touch gameplay (HUD taps, joystick and hands-off drift), and V1.2.3 fixes the joystick pulling left and cars vanishing on contact.
+All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, V1.2.1 fixes the responsive layout on Android phones and tablets, V1.2.2 fixes touch gameplay (HUD taps, joystick and hands-off drift), V1.2.3 fixes the joystick pulling left and cars vanishing on contact, and V1.2.4 makes a collision knock the player back and fixes the Inertia mode.
+
+## [1.2.4] — 2026-12-08
+
+### Fixed
+
+- **Collision no longer destroys or shoves the car ahead:** the opponent keeps its lane, its speed and its place on the road (it only wobbles, with sparks and smoke). The player is the one who bounces back: a rear-end drops the player below the car's speed for 0.7 s (`KNOCKBACK_TIME`, `KNOCKBACK_SPEED_FACTOR`), the throttle cannot cancel it, and the gap opens again. The hit car is marked so it never scores a pass, and a solid-body clamp keeps it ahead through the contact.
+- **Inertia now means inertia:** releasing the accelerator in **Inércia** keeps the current speed. The option previously applied engine braking, so the car slowed down even though Inércia was selected.
+- **Segurar** is now the option that lets the car slow down after the pedal is released (it was the other way around).
+
+### Changed
+
+- `SpeedMode` is now `'inertia' | 'coast'` (was `'coast' | 'hold'`). Existing saves are migrated once (`speedModeV2`): a player who had Inércia selected keeps Inércia, now with the correct behaviour.
+- The hit reaction fields were simplified: `hitDir` is gone, `hitTime` now drives only the wobble.
+
+### Verification
+
+- `npx tsc --noEmit` — clean.
+- `npm test` — **22/22** tests passed, including rewritten collision tests (the car ahead stays active, in lane, at its speed; the player drops below it and the gap grows; no pass is scored) and speed-mode tests (Inércia keeps speed, Segurar bleeds it, braking still works). Densities: D1 178/150 · D2 240/220 · D3 234/220 · D4 230/220 · D5 226/220.
+- Runtime through Chrome DevTools Protocol: an old save with Inércia selected migrates to `inertia`; the Settings buttons map Segurar → `coast` and Inércia → `inertia`; releasing the accelerator at 191 km/h in Inércia stayed at 191 after 2 s, while Segurar dropped 253 → 201 in 1.5 s; a forced rear-end left the car at `x=0`, lane 1, 55 km/h, active, with the gap growing 2.45 → 9.18 m and `carsPassed` unchanged.
+
+### Artifacts
+
+See `dist-builds/SHA256SUMS.txt` for the 1.2.4 hashes.
 
 ## [1.2.3] — 2026-12-08
 
