@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HUD } from '@/components/game/HUD';
 import { MobileControls } from '@/components/game/MobileControls';
 import { Overlays } from '@/components/overlays/Overlays';
@@ -21,8 +21,11 @@ export default function GameShell() {
   const lang = useGameStore((s) => s.settings.language);
   const keyScheme = useGameStore((s) => s.settings.keyScheme);
   const speedMode = useGameStore((s) => s.settings.speedMode);
-  const [portrait, setPortrait] = useState(false);
+  const status = useGameStore((s) => s.status);
+  const [phonePortrait, setPhonePortrait] = useState(false);
+  const [touchPortrait, setTouchPortrait] = useState(false);
   const [dismissedRotate, setDismissedRotate] = useState(false);
+  const autoPaused = useRef(false);
 
   useEffect(() => {
     input.setKeyScheme(keyScheme);
@@ -51,7 +54,12 @@ export default function GameShell() {
     const checkOrientation = () => {
       const coarse =
         window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-      setPortrait(coarse && window.innerHeight > window.innerWidth * 1.02);
+      const portrait = coarse && window.innerHeight > window.innerWidth * 1.02;
+      // Phones force landscape; tablets (and desktop touch screens) keep the
+      // menus in portrait and only ask to rotate once a race is starting.
+      const phone = Math.min(window.innerWidth, window.innerHeight) < 600;
+      setTouchPortrait(portrait);
+      setPhonePortrait(portrait && phone);
     };
     checkOrientation();
     window.addEventListener('resize', checkOrientation);
@@ -114,6 +122,26 @@ export default function GameShell() {
     };
   }, []);
 
+  const inRace = status === 'countdown' || status === 'playing';
+  const showRotate = touchPortrait && !dismissedRotate && (phonePortrait || inRace);
+
+  // On a tablet held in portrait the clock must not run while the rotate hint
+  // covers the screen, so pause until the player rotates (or dismisses).
+  useEffect(() => {
+    if (!showRotate) {
+      if (autoPaused.current) {
+        autoPaused.current = false;
+        useGameStore.getState().resumeGame();
+      }
+      return;
+    }
+    const store = useGameStore.getState();
+    if (store.status === 'playing') {
+      autoPaused.current = true;
+      store.pauseGame();
+    }
+  }, [showRotate, status]);
+
   return (
     <main className="game-root">
       <div className="absolute inset-0 z-0">
@@ -125,7 +153,7 @@ export default function GameShell() {
       <MobileControls />
       <Overlays />
 
-      {portrait && !dismissedRotate && (
+      {showRotate && (
         <div className="rotate-screen">
           <div className="rotate-card">
             <span className="rotate-glyph">⟳</span>

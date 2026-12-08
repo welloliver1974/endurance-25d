@@ -1,7 +1,7 @@
 # Endurance 25D — registro consolidado do projeto
 
-> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.2.0**.
-> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.2.0`
+> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.2.1**.
+> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.2.1`
 > Plano mestre original: `C:\Users\welld\.opencode\plan\PLAN_V1_MESTRE_enduro.md`
 
 ---
@@ -105,6 +105,7 @@ dist-builds/           artefatos de release (ignorado no git)
 14. **Pacote 1.1.3 — dificuldade:** metas 150/220 e tráfego mais lento, reduzindo ~25–30% dos carros na tela; chips de ajuda passam a ler a tabela de dias; testes e rebuild Web/Android/Windows.
 15. **Pacote 1.1.4 — guardrail sólido:** o trilho passa a ser o limite lateral do carro (5,25 m), com raspão que zera o deslize lateral, perde 1,5% de velocidade a cada 0,45 s, faísca e tremor leve; teste dedicado (19/19) e rebuild Web/Android/Windows.
 16. **Pacote 1.2.0 — passe visual:** lanternas de freio, sombra esticada, squash de impacto, inclinação suavizada e poeira no acostamento; marcas de pneu e brilho molhado no asfalto; quarta camada de colinas, flores, postes, pássaros e neon na cidade; terceira linha de espuma, cintilância do sol e gaivotas no litoral; 19/19 testes e rebuild Web/Android/Windows.
+17. **Pacote 1.2.1 — responsivo Android:** título com rolagem, menu centralizado e duas colunas em paisagem curta (≤560 px de altura); painéis com cabeçalho fixo e corpo rolável; ajustes com quebra de linha; HUD e botões com piso de 10–14 px de borda segura; aviso de rotação só em celular no título e pausa automática em tablet; `resizeableActivity="true"`; 19/19 testes e rebuild Web/Android/Windows.
 
 ## 6. Builds e artefatos
 
@@ -112,20 +113,20 @@ Pasta: `dist-builds/`
 
 | Arquivo | Tamanho |
 |---|---|
-| `Endurance-25D-1.2.0-debug.apk` | 6,61 MB |
-| `Endurance-25D-1.2.0-windows-x64.msi` | 3,69 MiB |
-| `Endurance-25D-1.2.0-windows-x64-setup.exe` | 2,69 MiB |
-| `Endurance-25D-1.2.0-windows-x64-portable.exe` | 10,0 MB |
+| `Endurance-25D-1.2.1-debug.apk` | 6,61 MB |
+| `Endurance-25D-1.2.1-windows-x64.msi` | 3,69 MiB |
+| `Endurance-25D-1.2.1-windows-x64-setup.exe` | 2,69 MiB |
+| `Endurance-25D-1.2.1-windows-x64-portable.exe` | 10,0 MB |
 | `SHA256SUMS.txt` | hashes SHA-256 |
 
-**SHA-256 (1.2.0):**
+**SHA-256 (1.2.1):**
 
 | Arquivo | SHA-256 |
 |---|---|
-| `Endurance-25D-1.2.0-debug.apk` | `40b2ecb6a8cc382833e3e054717d6f39634a6c2b0592f9bf16aa1ff29c6da353` |
-| `Endurance-25D-1.2.0-windows-x64.msi` | `5f08f8c675e3eecdff667ee55e63b67162fab0a0096c372a02a59ec5f189a24f` |
-| `Endurance-25D-1.2.0-windows-x64-portable.exe` | `9cd1d4ad4728235f802d76839a8e1eda0500b5ff67173d1036cb4077d644c3e8` |
-| `Endurance-25D-1.2.0-windows-x64-setup.exe` | `95d63efda75578a5c5a807497d37fe5f2e4ce7912e36af26c1f54927289d59e2` |
+| `Endurance-25D-1.2.1-debug.apk` | `aff6398dbc396cd030ad0a360d35348b823510ccdc7d30477b69155a3b383845` |
+| `Endurance-25D-1.2.1-windows-x64.msi` | `49985b5d0c9ec7e101bb3c7e20dac2c299408a62b57a6ddb7358a0f036205fc1` |
+| `Endurance-25D-1.2.1-windows-x64-portable.exe` | `3f816cf90967bc2df8316e504d7c778607cd80d0331bda3b23f26f20bb7b6353` |
+| `Endurance-25D-1.2.1-windows-x64-setup.exe` | `4122f088807acafc0094c6b277566b70380847c659ef59d70712365f35675c5e` |
 
 **Web/PWA:** `out/` (export estático). Servir com `node scripts/serve-out.mjs 3010`.
 **Android:** `npm run android:debug` (requer JDK 21 + SDK 36).
@@ -145,6 +146,7 @@ Pasta: `dist-builds/`
 - **Dificuldade (1.1.3):** metas 150/220 e bandas de tráfego mais lentas; espaçamento ~27 m (D1) e ~20 m (D2–5), ~25–30% menos carros na tela.
 - **Guardrail (1.1.4):** limite lateral em `GUARDRAIL_LIMIT` (5,25 m), deslize lateral zerado no contato e raspão de 1,5% a cada 0,45 s, com faísca/tremor leve; teste dedicado garante que o carro não atravessa o trilho e volta à pista.
 - **Passe visual (1.2.0):** lanternas de freio, sombra esticada, squash de impacto, inclinação suavizada, poeira no acostamento, marcas de pneu, brilho molhado noturno, quarta camada de colinas, flores, postes, pássaros, neon na cidade, terceira linha de espuma, cintilância do sol e gaivotas.
+- **Responsivo (1.2.1):** capturas em Chrome de 390×844, 640×360, 780×360, 844×390, 914×411, 1024×600, 1280×800, 600×960 e 800×1280 (título, Ajustes topo/fim, Treino, jogo e pausa), sem corte nem rolagem horizontal. APK 1.2.1 instalado no emulador `Medium_Phone_API_36.1` (914×411 CSS): título com menu em 307–727 px e rodapé em 387–403 px; Ajustes em 31–401 px com corpo 294/294 px; app aberto sem crash no logcat.
 - **Auditoria de marca:** zero “enduro” em nomes/textos de `public/`, `src/` e nativos; classe interna `EnduranceEngine`.
 - Screenshots em `docs/screenshots/` (título e Dia 1 atualizados com o novo litoral).
 
@@ -160,13 +162,14 @@ Pasta: `dist-builds/`
 - **Pacote 1.1.0:** removido o “paredão” de tráfego (velocidade constante + regras de faixa), colisão suave sem teleporte, linha de largada alinhada ao pórtico, litoral do Dia 1 reconstruído, ilhas brancas removidas, colinas/vegetação afastadas da pista, sol redimensionado.
 - **Título:** diorama do Dia 1 (Costa Azul) em vez da noite do Dia 2.
 - **Título no desktop (1.1.2):** menu centralizado vertical e horizontalmente em janelas ≥900 px, com scrim radial simétrico; telas pequenas mantêm o layout compacto à esquerda.
+- **Título e painéis no Android (1.2.1):** o título rola em vez de cortar, centraliza em retrato/tablet, usa duas colunas em paisagem ≤560 px de altura e rodapé com quebra; Ajustes/Treino/Como jogar/Recordes/Conquistas/Pausa usam cabeçalho fixo + corpo rolável, com linhas e segmentos que quebram; HUD e pedais ganham piso de 10–14 px de borda segura; o aviso de rotação aparece só em celular no título e pausa a corrida em retrato no tablet.
 
 ## 9. Documentação
 
 | Arquivo | Conteúdo |
 |---|---|
 | `README.md` | visão geral, controles, arquitetura, builds |
-| `CHANGELOG.md` | registro das versões 1.0.0 a 1.1.4 e 1.2.0 |
+| `CHANGELOG.md` | registro das versões 1.0.0 a 1.2.1 |
 | `docs/BUILD.md` | build web/Android/Windows e assinatura |
 | `docs/QA.md` | evidências de teste e limitações |
 | `docs/RELEASES.md` | histórico de todas as versões publicadas, com artefatos e hashes |
@@ -181,4 +184,4 @@ Pasta: `dist-builds/`
 
 ---
 
-*Documento gerado para o fechamento do pacote 1.2.0. Última atualização: 2026-12-06.*
+*Documento gerado para o fechamento do pacote 1.2.1. Última atualização: 2026-12-08.*

@@ -87,7 +87,7 @@ export function MobileControls() {
 
   return (
     <div className={`absolute inset-0 z-20 ${active ? '' : 'pointer-events-none opacity-40'}`}>
-      <div className="safe-bottom flex h-full items-end justify-between px-3 pb-2 sm:px-5">
+      <div className="hud-touch safe-bottom flex h-full items-end justify-between px-3 pb-2 sm:px-5">
         {controlScheme === 'drag' ? (
           <div
             className="touch-drag-zone"

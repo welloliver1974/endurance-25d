@@ -104,7 +104,7 @@ export function HUD() {
       }`}
       aria-hidden={!visible}
     >
-      <div className="safe-top flex items-start justify-between px-3 pt-2 sm:px-5">
+      <div className="hud-top safe-top flex items-start justify-between px-3 pt-2 sm:px-5">
         <div className="min-w-[38%]">
           <div className="hud-card">
             <div className="flex items-baseline gap-2">

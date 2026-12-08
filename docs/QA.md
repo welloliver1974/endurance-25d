@@ -1,6 +1,6 @@
-# QA and release evidence — Endurance 25D 1.2.0
+# QA and release evidence — Endurance 25D 1.2.1
 
-This document records how the 1.2.0 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
+This document records how the 1.2.1 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
 
 ## Automated checks
 
@@ -9,7 +9,7 @@ This document records how the 1.2.0 build was verified. Commands were run on Win
 | Deterministic engine + traffic suite | `npm test` | **19/19 passed** |
 | TypeScript | `npx tsc --noEmit` | clean, no diagnostics |
 | Static web export | `npm run build` | success, `out/`, First Load JS **109 kB** |
-| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.60 MB |
+| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.61 MB |
 | Windows bundles | `npm run desktop:build` | MSI 3.69 MiB, NSIS setup 2.69 MiB, portable EXE 10.0 MB |
 
 The test suite covers the day table (targets, durations, spacing and nominal-speed pass rates), initial field population, clock expiry, collision and shoulder/ice behaviour, one pass per car, day-clear and trophy transitions, RNG determinism, retry-seed reuse, deterministic weather, night tint ranges, large frame steps, same-lane spawn overlap, no three-lane wall, an open lane every 20 m, and lane changes staying off on Days 1–2.
@@ -23,6 +23,22 @@ Title layout was measured at 1280×800 in the static build: the menu block is ce
 The guardrail test drives hard right at 200 km/h with an empty road and hold mode: the car never crosses `GUARDRAIL_LIMIT` (5.25 m), its speed drops by the scrape amount (still well above 150 km/h) and steering back returns it to the road.
 
 The 1.2.0 visual pass was checked in the static build at 1280×800: the title (centred menu, coast), Day 1 gameplay (beach, ocean, palms, umbrellas, guardrail, new hill layer) and the Day 4 city showcase (buildings, lamps, neon signs). The title/coast and city tabs reported an empty error console; the gameplay frame was checked visually. Particles, wear strips and neon are all instanced or single draw calls, so the passes stay cheap.
+
+## Android responsive verification (1.2.1)
+
+The layout was measured with Chrome headless/CDP against the production export at nine viewports, in both orientations and with touch emulation: **390×844, 640×360, 780×360, 844×390, 914×411, 1024×600, 1280×800, 600×960 and 800×1280**. For each size the title, Settings (top and scrolled to the end), Practice, gameplay and pause were captured. No viewport reported horizontal overflow, the title stage never exceeded the viewport height without scrolling, and every Settings row stayed reachable.
+
+Key measurements:
+
+| Viewport | Result |
+|---|---|
+| 914×411 (emulated phone) | title menu 307–727 px on a 420 px block, footer 387–403 px, no scroll; Settings panel 31–401 px, body 294/294 px |
+| 780×360 / 640×360 | two-column title down to 700 px wide, then compact single column; footer stays at 338–352 px |
+| 390×844 (portrait) | single centred column, menu 317–619 px, footer 784–832 px; Settings body scrolls 734 px through a 707 px pane with the header fixed |
+| 800×1280 / 600×960 (tablet portrait) | menu centred (420–460 px wide) with no rotate overlay; Settings fully visible |
+| 1024×600 / 1280×800 | desktop/tablet landscape, centred menu and symmetric scrim |
+
+The debug APK (versionCode 8, versionName 1.2.1) was then installed on the `Medium_Phone_API_36.1` emulator (1080×2400 at 420 dpi = 914×411 CSS). The app launched into `MainActivity` with no `FATAL`/`AndroidRuntime` entries; the WebView was inspected through `webview_devtools_remote`. It reported `vw=914, vh=411, dpr=2.625, coarse=true`; the title menu rendered at 307–727 px with the footer at 387–403 px, the version string read `v1.2.1 · 2026.12.08`, Settings opened as a 31–401 px panel with a 294/294 body, Practice as a 54–377 px panel, and the campaign reached the HUD (Day 1, 85 s, 110 km/h) without errors. The emulator screenshot path renders black under `swiftshader_indirect`, so the WebView DOM metrics are the authoritative device evidence.
 
 Nominal 240 km/h headless results per day: **192 / 250 / 246 / 241 / 246 passes** against targets of 150 / 220 / 220 / 220 / 220 (128% / 114% / 112% / 110% / 112%). Spacing is ~27 m on Day 1 and ~20 m on Days 2–5, so the road carries roughly 25–30% fewer cars than in 1.1.2 while every day stays winnable.
 

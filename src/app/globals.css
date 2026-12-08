@@ -361,8 +361,11 @@
   .panel {
     width: 100%;
     max-width: 660px;
+    max-height: calc(100dvh - 28px);
     margin: auto;
     padding: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.11);
     border-top: 3px solid var(--amber);
@@ -370,6 +373,26 @@
       linear-gradient(180deg, rgba(13, 19, 32, 0.97), rgba(5, 8, 15, 0.985)),
       radial-gradient(80% 60% at 50% 0%, rgba(255, 176, 32, 0.08), transparent 70%);
     box-shadow: 0 34px 90px rgba(0, 0, 0, 0.62);
+  }
+  /* PanelFrame: keep the header (and the back button) fixed while the body
+     scrolls, which matters on short landscape screens. */
+  .panel-scroll {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-scroll .panel-head {
+    flex: 0 0 auto;
+  }
+  .panel-scroll .panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    margin-right: -6px;
+    padding-right: 6px;
+    padding-bottom: 4px;
   }
   .panel-head {
     display: flex;
@@ -412,7 +435,7 @@
     padding: 11px 15px;
     border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(10, 15, 25, 0.55);
+    background: rgba(8, 12, 20, 0.72);
     color: #f4f7fa;
     font-size: 12px;
     font-weight: 700;
@@ -621,9 +644,10 @@
 
   .setting-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px 12px;
     padding: 8px 10px;
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 4px;
@@ -636,7 +660,9 @@
   }
   .segmented {
     display: flex;
+    flex-wrap: wrap;
     overflow: hidden;
+    min-width: 0;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 3px;
   }
@@ -751,18 +777,86 @@
     position: absolute;
     inset: 0;
     z-index: 30;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    animation: fade-in 0.22s ease-out both;
   }
   .title-scrim {
-    position: absolute;
+    position: fixed;
     inset: 0;
+    pointer-events: none;
     background:
-      linear-gradient(90deg, rgba(4, 7, 13, 0.97) 0%, rgba(4, 7, 13, 0.9) 30%, rgba(4, 7, 13, 0.42) 55%, rgba(4, 7, 13, 0) 76%),
-      linear-gradient(0deg, rgba(4, 7, 13, 0.94) 0%, rgba(4, 7, 13, 0) 36%);
+      radial-gradient(80% 92% at 50% 48%, rgba(4, 7, 13, 0.88) 0%, rgba(4, 7, 13, 0.62) 58%, rgba(4, 7, 13, 0.12) 100%),
+      linear-gradient(0deg, rgba(3, 5, 10, 0.92) 0%, rgba(4, 7, 13, 0) 40%);
   }
-  .title-left {
+  .title-stage {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    padding-top: max(env(safe-area-inset-top), 14px);
+    padding-bottom: max(env(safe-area-inset-bottom), 12px);
+    padding-left: max(env(safe-area-inset-left), 16px);
+    padding-right: max(env(safe-area-inset-right), 16px);
+  }
+  .title-center {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 3vh, 26px);
+    width: 100%;
+    padding-block: 6px;
+  }
+  .title-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+  .title-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
     max-width: 430px;
-    padding: clamp(10px, 3.5vh, 42px) 0 0 clamp(2px, 3vw, 42px);
+    flex: 0 0 auto;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: linear-gradient(180deg, rgba(6, 10, 18, 0.78), rgba(4, 7, 13, 0.62));
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+  }
+  .title-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  .title-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .title-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 12px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.55);
   }
   .title-tagline {
     margin-top: 6px;
@@ -770,18 +864,25 @@
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
+    text-align: center;
     color: rgba(255, 255, 255, 0.55);
   }
   .title-footer {
     display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 0 clamp(12px, 3vw, 42px) max(env(safe-area-inset-bottom), 10px);
+    justify-content: center;
+    gap: 2px 14px;
+    width: 100%;
+    margin-top: auto;
+    padding: 10px clamp(4px, 2vw, 28px) 0;
     font-size: 8px;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
+    text-align: center;
+    overflow-wrap: anywhere;
     color: rgba(255, 255, 255, 0.38);
   }
   .logo {
@@ -961,54 +1062,117 @@
   }
 }
 
-@media (min-width: 900px) {
-  /* Desktop title: centre the menu and use a symmetric scrim so the diorama
-     stays visible around the edges instead of the menu hugging the corner. */
-  .title-stage {
-    align-items: center;
+/* Wide landscape phones: brand on the left, menu on the right, so the short
+   screen height is never the limiting factor. */
+@media (max-height: 560px) and (min-width: 700px) {
+  .title-center {
+    flex-direction: row;
     justify-content: center;
+    gap: clamp(24px, 6vw, 80px);
   }
-  .title-left {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    max-width: 480px;
-    margin: auto;
-    padding: 0;
-    text-align: center;
+  .title-brand {
+    align-items: flex-start;
   }
-  .title-left .logo {
-    align-items: center;
+  .title-brand .logo {
+    align-items: flex-start;
   }
-  .title-left .logo-stripe {
-    width: 82%;
+  .title-brand .logo-stripe {
+    width: 78%;
   }
-  .title-left .title-tagline {
-    text-align: center;
+  .title-brand .title-tagline {
+    text-align: left;
+  }
+  .title-menu {
+    max-width: 420px;
+  }
+}
+
+/* Short windows (landscape phones): compact everything so nothing is clipped. */
+@media (max-height: 560px) {
+  .title-stage {
+    padding-top: max(env(safe-area-inset-top), 8px);
+    padding-bottom: max(env(safe-area-inset-bottom), 8px);
+  }
+  .title-center {
+    gap: 10px;
+    padding-block: 2px;
+  }
+  .logo-main {
+    font-size: clamp(46px, min(11vw, 22vh), 84px);
+  }
+  .logo-kicker {
+    font-size: 10px;
+    letter-spacing: 0.44em;
+  }
+  .logo-stripe {
+    height: 5px;
+    margin-top: 7px;
+  }
+  .title-tagline {
+    margin-top: 4px;
+    font-size: 9px;
+  }
+  .title-menu {
+    gap: 8px;
+    padding: 8px;
+  }
+  .title-actions {
+    gap: 6px;
+  }
+  .title-grid {
+    gap: 6px;
+  }
+  .menu-btn {
+    padding: 8px 12px;
+    font-size: 11px;
+  }
+  .menu-btn-primary {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .title-stats {
+    font-size: 9px;
   }
   .title-footer {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    padding-top: 4px;
+    font-size: 7px;
   }
-  .title-scrim {
-    background:
-      radial-gradient(85% 75% at 50% 46%, rgba(4, 7, 13, 0.82) 0%, rgba(4, 7, 13, 0.5) 46%, rgba(4, 7, 13, 0) 78%),
-      linear-gradient(0deg, rgba(4, 7, 13, 0.92) 0%, rgba(4, 7, 13, 0) 42%);
+}
+
+@media (max-height: 430px) {
+  .title-center {
+    gap: 8px;
+  }
+  .logo-main {
+    font-size: clamp(40px, min(10vw, 19vh), 66px);
+  }
+  .title-tagline {
+    display: none;
+  }
+  .title-menu {
+    gap: 6px;
+    padding: 6px;
+  }
+  .title-actions {
+    gap: 4px;
+  }
+  .title-grid {
+    gap: 4px;
+  }
+  .menu-btn {
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+  .menu-btn-primary {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .title-stats {
+    font-size: 8px;
   }
 }
 
 @media (max-height: 520px) {
-  .logo-main {
-    font-size: clamp(54px, 11vw, 96px);
-  }
-  .title-left {
-    padding-top: 6px;
-  }
-  .title-left .mt-4 {
-    margin-top: 0.5rem;
-  }
   .touch-btn {
     width: 60px;
     height: 60px;
@@ -1034,17 +1198,15 @@
 }
 
 @media (orientation: portrait) {
-  .title-scrim {
-    background:
-      linear-gradient(180deg, rgba(4, 7, 13, 0.7) 0%, rgba(4, 7, 13, 0.86) 45%, rgba(4, 7, 13, 0.97) 100%);
+  .title-stage {
+    padding-left: max(env(safe-area-inset-left), 22px);
+    padding-right: max(env(safe-area-inset-right), 22px);
   }
-  .title-left {
-    max-width: 100%;
-    padding: 10px 0 0;
+  .title-menu {
+    max-width: 460px;
   }
   .title-footer {
     flex-direction: column;
-    align-items: flex-start;
     gap: 2px;
   }
   .hud-card {
@@ -1091,3 +1253,75 @@
     min-width: 40px;
   }
 }
+
+/* Short landscape screens: keep the HUD out of the way of the road. */
+@media (max-height: 440px) {
+  .hud-top {
+    padding-top: max(env(safe-area-inset-top), 6px);
+  }
+  .hud-card {
+    padding: 0.3rem 0.7rem 0.4rem;
+  }
+  .hud-day {
+    font-size: 18px;
+  }
+  .hud-score {
+    font-size: 16px;
+  }
+  .hud-clock {
+    min-width: 92px;
+    padding: 0.2rem 0.9rem 0.25rem;
+  }
+  .hud-clock-value {
+    font-size: 24px;
+  }
+  .hud-icon-btn {
+    width: 32px;
+    height: 28px;
+  }
+  .hud-speed-value {
+    font-size: 42px;
+  }
+  .hud-gear {
+    min-width: 38px;
+  }
+  .hud-bar {
+    height: 3px;
+  }
+}
+
+/* The Android/iOS safe area still needs a minimum gutter: the Android WebView
+   often reports env(safe-area-inset-*) as 0. */
+@media (pointer: coarse) {
+  .hud-top {
+    padding-left: max(env(safe-area-inset-left), 12px);
+    padding-right: max(env(safe-area-inset-right), 12px);
+  }
+  .hud-touch {
+    padding-left: max(env(safe-area-inset-left), 14px);
+    padding-right: max(env(safe-area-inset-right), 14px);
+  }
+}
+
+@media (max-width: 520px) {
+  .setting-row {
+    row-gap: 6px;
+  }
+  .setting-row > span:first-child {
+    flex: 1 1 100%;
+  }
+  .segmented {
+    width: 100%;
+  }
+  .segmented button {
+    flex: 1 1 0;
+    padding: 6px 8px;
+  }
+  .settings-range {
+    width: 100%;
+  }
+  .panel-title {
+    font-size: clamp(22px, 6vw, 30px);
+  }
+}
+

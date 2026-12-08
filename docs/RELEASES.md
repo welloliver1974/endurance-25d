@@ -12,6 +12,34 @@ All shipped versions, in order. The detailed per-version notes live in
 | 1.1.3 | 2026-12-06 | Easier campaign (150 / 220 cars), slower traffic |
 | 1.1.4 | 2026-12-06 | Solid guardrail with a light scrape penalty |
 | 1.2.0 | 2026-12-06 | Visual polish pass |
+| 1.2.1 | 2026-12-08 | Responsive Android fix (phones and tablets) |
+
+---
+
+## 1.2.1 — Responsive Android fix
+
+- **Title:** scrolls instead of clipping, centres the menu at every width, uses two columns
+  (brand left, menu right) in landscape up to 560 px tall and a compact pass below 430 px.
+- **Menu legibility:** actions sit on a translucent panel with a symmetric scrim.
+- **Panels:** viewport-height cap, fixed header/back button, scrollable body; setting rows
+  and segmented controls wrap on narrow screens.
+- **Rotation:** the hint only appears on phones at the title; during a race it shows on any
+  touch device in portrait and pauses the clock until rotation or dismissal.
+- **Safe areas:** HUD/pedals enforce a 12–14 px minimum gutter (Android reports 0 insets);
+  the HUD compacts below 440 px of height.
+- **Android:** `resizeableActivity="true"`, `versionCode` 8, service-worker cache
+  `endurance-25d-v1.2.1-2026.12.08`.
+- Verified at 390×844, 640×360, 780×360, 844×390, 914×411, 1024×600, 1280×800, 600×960
+  and 800×1280, plus the APK installed on an API 36 emulator (914×411 CSS).
+- Artifacts: APK 6.61 MB · MSI 3.69 MiB · NSIS 2.69 MiB · portable 10.0 MB.
+- GitHub release: <https://github.com/welloliver1974/endurance-25d/releases/tag/v1.2.1>
+
+| File | SHA-256 |
+|---|---|
+| `Endurance-25D-1.2.1-debug.apk` | `aff6398dbc396cd030ad0a360d35348b823510ccdc7d30477b69155a3b383845` |
+| `Endurance-25D-1.2.1-windows-x64.msi` | `49985b5d0c9ec7e101bb3c7e20dac2c299408a62b57a6ddb7358a0f036205fc1` |
+| `Endurance-25D-1.2.1-windows-x64-setup.exe` | `4122f088807acafc0094c6b277566b70380847c659ef59d70712365f35675c5e` |
+| `Endurance-25D-1.2.1-windows-x64-portable.exe` | `3f816cf90967bc2df8316e504d7c778607cd80d0331bda3b23f26f20bb7b6353` |
 
 ---
 

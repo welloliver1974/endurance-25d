@@ -81,13 +81,13 @@ Copy it to the release folder with a versioned name:
 
 ```powershell
 Copy-Item android/app/build/outputs/apk/debug/app-debug.apk `
-  dist-builds/Endurance-25D-1.2.0-debug.apk
+  dist-builds/Endurance-25D-1.2.1-debug.apk
 ```
 
 Install on a connected device or emulator:
 
 ```powershell
-adb install -r dist-builds/Endurance-25D-1.2.0-debug.apk
+adb install -r dist-builds/Endurance-25D-1.2.1-debug.apk
 adb shell am start -n com.endurance25d.hd/.MainActivity
 ```
 
@@ -138,8 +138,8 @@ The command runs the web build, compiles the Rust shell and bundles MSI + NSIS. 
 Outputs (copied into `dist-builds/`):
 
 ```text
-src-tauri/target/release/bundle/msi/Endurance 25D_1.2.0_x64_en-US.msi
-src-tauri/target/release/bundle/nsis/Endurance 25D_1.2.0_x64-setup.exe
+src-tauri/target/release/bundle/msi/Endurance 25D_1.2.1_x64_en-US.msi
+src-tauri/target/release/bundle/nsis/Endurance 25D_1.2.1_x64-setup.exe
 src-tauri/target/release/endurance-25d.exe
 ```
 

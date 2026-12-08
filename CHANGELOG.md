@@ -1,6 +1,33 @@
 # Changelog
 
-All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid and V1.2.0 is the visual-polish pass.
+All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, and V1.2.1 fixes the responsive layout on Android phones and tablets.
+
+## [1.2.1] — 2026-12-08
+
+### Fixed
+
+- **Title screen on short screens:** the stage no longer clips its content. It scrolls when needed, centres the menu at every width and keeps the footer inside the viewport. Landscape phones up to 560 px tall switch to a two-column layout (brand left, menu right), and everything below 430 px tall gets an extra-compact pass.
+- **Menu legibility:** the actions now sit on their own translucent panel, and the scrim is symmetric, so the buttons stay readable over the diorama instead of floating over bright scenery.
+- **Panels (Settings, Practice, How to play, Records, Achievements, Pause/Result):** capped at the viewport height, with a fixed header (the back button is always reachable) and a scrollable body. Setting rows and segmented controls wrap; paddings tighten below 520 px and 390 px wide.
+- **Rotation gate:** phones still ask to rotate from the title screen, but tablets keep a centred portrait menu. Once a race is running, portrait triggers the hint and pauses the clock; rotating or dismissing resumes it. This also fixes the footer and menu drifting into the corner on tablets.
+- **Touch HUD and pedals:** a minimum 12–14 px gutter is enforced because the Android WebView reports `env(safe-area-inset-*)` as 0; the HUD compacts on screens shorter than 440 px so it no longer covers the road.
+
+### Changed
+
+- `AndroidManifest.xml` now sets `resizeableActivity="true"` (multi-window and Android 16 large-screen resizing).
+- Version **1.2.1**, Android `versionCode` 8, new service-worker cache (`endurance-25d-v1.2.1-2026.12.08`).
+
+### Verification
+
+- `npx tsc --noEmit` — clean.
+- `npm test` — **19/19** tests passed.
+- `npm run build`, `npm run android:debug` and `npm run desktop:build` all succeeded.
+- Layout measured in Chrome at 390×844, 640×360, 780×360, 844×390, 914×411, 1024×600, 1280×800, 600×960 and 800×1280 (title, Settings top/bottom, Practice, gameplay and pause).
+- The 1.2.1 APK was installed on `Medium_Phone_API_36.1` (914×411 CSS, 420 dpi): the title menu measured 307–727 px, the footer 387–403 px and the Settings panel 31–401 px with no scroll overflow.
+
+### Artifacts
+
+See `dist-builds/SHA256SUMS.txt` for the 1.2.1 hashes.
 
 ## [1.2.0] — 2026-12-06
 

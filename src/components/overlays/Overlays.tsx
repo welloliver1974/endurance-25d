@@ -66,7 +66,7 @@ function PanelFrame({
   return (
     <Scrim dim={0.9}>
       <div className="overlay-inner">
-        <div className="panel animate-float-in">
+        <div className="panel panel-scroll animate-float-in">
           <div className="panel-head">
             <div>
               <h2 className="panel-title">{title}</h2>
@@ -97,50 +97,54 @@ function TitleScreen() {
   return (
     <div className="title-screen">
       <div className="title-scrim" />
-      <div className="title-stage safe-all relative z-10 flex h-full flex-col justify-between">
-        <div className="title-left">
-          <div className="logo">
-            <span className="logo-kicker">ENDURANCE</span>
-            <span className="logo-main">
-              25<span className="logo-d">D</span>
-            </span>
-            <span className="logo-stripe" />
-          </div>
-          <p className="title-tagline">{t(lang, 'title.tagline')}</p>
-
-          <div className="mt-4 flex w-full max-w-[330px] flex-col gap-2">
-            <Btn variant="primary" onClick={startCampaign}>
-              <span className="btn-arrow">▶</span> {t(lang, 'title.campaign')}
-            </Btn>
-            <Btn
-              onClick={startEndless}
-              disabled={!progress.endlessUnlocked}
-              className={!progress.endlessUnlocked ? 'opacity-55' : ''}
-            >
-              {t(lang, 'title.endless')}
-              {!progress.endlessUnlocked && (
-                <span className="ml-2 text-[10px] uppercase tracking-wide opacity-70">
-                  · {t(lang, 'title.endlessLocked')}
-                </span>
-              )}
-            </Btn>
-            <div className="grid grid-cols-2 gap-2">
-              <Btn onClick={() => setMenuScreen('practice')}>{t(lang, 'title.practice')}</Btn>
-              <Btn onClick={() => setMenuScreen('how_to_play')}>{t(lang, 'title.howTo')}</Btn>
-              <Btn onClick={() => setMenuScreen('records')}>{t(lang, 'title.records')}</Btn>
-              <Btn onClick={() => setMenuScreen('achievements')}>{t(lang, 'title.achievements')}</Btn>
+      <div className="title-stage relative z-10">
+        <div className="title-center">
+          <div className="title-brand">
+            <div className="logo">
+              <span className="logo-kicker">ENDURANCE</span>
+              <span className="logo-main">
+                25<span className="logo-d">D</span>
+              </span>
+              <span className="logo-stripe" />
             </div>
-            <Btn onClick={() => setMenuScreen('settings')}>⚙ {t(lang, 'title.settings')}</Btn>
+            <p className="title-tagline">{t(lang, 'title.tagline')}</p>
           </div>
 
-          <div className="mt-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-white/55">
-            <span>
-              {t(lang, 'title.best')} <strong className="text-amber">{best > 0 ? best.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US') : '—'}</strong>
-            </span>
-            <span className="text-white/20">|</span>
-            <span>
-              {t(lang, 'title.records')} {recordCount}/5
-            </span>
+          <div className="title-menu">
+            <div className="title-actions">
+              <Btn variant="primary" onClick={startCampaign}>
+                <span className="btn-arrow">▶</span> {t(lang, 'title.campaign')}
+              </Btn>
+              <Btn
+                onClick={startEndless}
+                disabled={!progress.endlessUnlocked}
+                className={!progress.endlessUnlocked ? 'opacity-55' : ''}
+              >
+                {t(lang, 'title.endless')}
+                {!progress.endlessUnlocked && (
+                  <span className="ml-2 text-[10px] uppercase tracking-wide opacity-70">
+                    · {t(lang, 'title.endlessLocked')}
+                  </span>
+                )}
+              </Btn>
+              <div className="title-grid">
+                <Btn onClick={() => setMenuScreen('practice')}>{t(lang, 'title.practice')}</Btn>
+                <Btn onClick={() => setMenuScreen('how_to_play')}>{t(lang, 'title.howTo')}</Btn>
+                <Btn onClick={() => setMenuScreen('records')}>{t(lang, 'title.records')}</Btn>
+                <Btn onClick={() => setMenuScreen('achievements')}>{t(lang, 'title.achievements')}</Btn>
+              </div>
+              <Btn onClick={() => setMenuScreen('settings')}>⚙ {t(lang, 'title.settings')}</Btn>
+            </div>
+
+            <div className="title-stats">
+              <span>
+                {t(lang, 'title.best')} <strong className="text-amber">{best > 0 ? best.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US') : '—'}</strong>
+              </span>
+              <span className="text-white/20">|</span>
+              <span>
+                {t(lang, 'title.records')} {recordCount}/5
+              </span>
+            </div>
           </div>
         </div>
 
