@@ -5,5 +5,8 @@ export const fx = {
   spark: 0,
   sparkX: 0,
   sparkZ: 0,
+  smoke: 0,
+  smokeX: 0,
+  smokeZ: 0,
   pass: 0,
 };

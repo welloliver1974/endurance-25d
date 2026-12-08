@@ -14,6 +14,31 @@ All shipped versions, in order. The detailed per-version notes live in
 | 1.2.0 | 2026-12-06 | Visual polish pass |
 | 1.2.1 | 2026-12-08 | Responsive Android fix (phones and tablets) |
 | 1.2.2 | 2026-12-08 | Touch gameplay fix: HUD taps, floating joystick, hands-off drift |
+| 1.2.3 | 2026-12-08 | Joystick edge fix, collision shove instead of vanishing cars |
+
+---
+
+## 1.2.3 — Joystick and collision fix
+
+- **Joystick:** the steering origin is the real touch point (it used to be clamped inward, so a
+  thumb on the left edge read as a permanent left turn). The knob is computed by the pure
+  `stickFromDrag()` helper (36 px travel, 10% dead zone).
+- **Hands-off:** the lane assist now also cancels the curve push, so the car stays in lane.
+- **Collision:** a hit car is shoved sideways (3.6 m/s, 1.1 s), wobbles, sparks and smokes, stays
+  on the road and is only recycled behind the camera. It never scores a pass.
+- **Traffic:** a lane change that would cut the player off (TTC under 1.6 s) is refused.
+- **Android:** `versionCode` 10, service-worker cache `endurance-25d-v1.2.3-2026.12.08`.
+- Verified through CDP touch emulation at 914×411 and 780×360 (edge touch + GAS keeps the knob
+  at 0 and the car straight; a forced hit shoves the car without scoring) and 22/22 engine tests.
+- Artifacts: APK 6.30 MB · MSI 3.70 MiB · NSIS 2.69 MiB · portable 9.55 MB.
+- GitHub release: <https://github.com/welloliver1974/endurance-25d/releases/tag/v1.2.3>
+
+| File | SHA-256 |
+|---|---|
+| `Endurance-25D-1.2.3-debug.apk` | `0c5eb766ebae80cc53e1485470e7eadf0f7591ea8fb165d3e10ec7438c7f6353` |
+| `Endurance-25D-1.2.3-windows-x64.msi` | `2f0ef2c286af755e03abee1526f87f8a4c09cd83b0bb7ba254530ab3e5c5ba9d` |
+| `Endurance-25D-1.2.3-windows-x64-setup.exe` | `612766c1bb32e13f946a45023f59651705576577ed22d21cc11c1c74131bb1e9` |
+| `Endurance-25D-1.2.3-windows-x64-portable.exe` | `11a3b292746c55f60a432ff097f3d77c8397879bf65a3904a360574e76d106b9` |
 
 ---
 

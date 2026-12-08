@@ -370,7 +370,9 @@ export class EnduranceEngine {
           -(this.playerX - lane) * LANE_ASSIST - this.playerVelX * LANE_ASSIST_DAMP,
           -4,
           4,
-        ) * grip;
+        ) *
+          grip -
+        curvePush;
     }
     this.playerVelX +=
       (steer + curvePush + assist - this.playerVelX) * Math.min(1, dt * 10 * grip);
@@ -570,14 +572,8 @@ export function simulateDay(config: DayConfig, seed = 12345): {
   traffic.reset(config, mulberry32(hashSeed(seed, 7)));
   const dt = 1 / 60;
   const steps = Math.ceil(config.duration / dt);
-  const speed = 240;
-  const laneIndex = (x: number): number => {
-    let best = 0;
-    for (let i = 1; i < LANE_X.length; i++) {
-      if (Math.abs(LANE_X[i] - x) < Math.abs(LANE_X[best] - x)) best = i;
-    }
-    return best;
-  };
+  // A competent driver holds close to the car's top speed on the straight.
+  const speed = 250;
   const gapFor = (laneX: number): number => {
     let gap = 110;
     for (const car of traffic.cars) {
@@ -594,15 +590,20 @@ export function simulateDay(config: DayConfig, seed = 12345): {
   let targetLane = 1;
 
   for (let i = 0; i < steps; i++) {
-    // Competent driver: read the three lanes and keep moving to the one with
-    // the biggest gap. No braking — the race is won by keeping speed.
-    const gaps = LANE_X.map(gapFor);
-    const current = targetLane;
-    let best = current;
-    for (let lane = 0; lane < gaps.length; lane++) {
-      if (gaps[lane] > gaps[best] + 6) best = lane;
+    // Competent driver: scan the three lanes and commit to the nearest lane
+    // whose next car leaves enough room to complete the lane change. Decisions
+    // are taken at lane centres only, so the driver never ping-pongs through an
+    // occupied middle lane and clips a car mid-change.
+    if (Math.abs(playerX - LANE_X[targetLane]) < 0.02) {
+      const gaps = LANE_X.map(gapFor);
+      let best = targetLane;
+      for (const lane of [targetLane - 1, targetLane + 1]) {
+        if (lane < 0 || lane > 2) continue;
+        const urgent = gaps[targetLane] < 30 && gaps[lane] > gaps[targetLane] + 4;
+        if (gaps[lane] > gaps[targetLane] + 10 && (gaps[lane] >= 45 || urgent)) best = lane;
+      }
+      targetLane = best;
     }
-    if (best !== current) targetLane = current + Math.sign(best - current);
 
     const step = 9 * dt;
     playerX += clamp(LANE_X[targetLane] - playerX, -step, step);

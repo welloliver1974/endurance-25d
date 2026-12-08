@@ -1,7 +1,7 @@
 # Endurance 25D — registro consolidado do projeto
 
-> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.2.2**.
-> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.2.2`
+> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.2.3**.
+> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.2.3`
 > Plano mestre original: `C:\Users\welld\.opencode\plan\PLAN_V1_MESTRE_enduro.md`
 
 ---
@@ -107,6 +107,7 @@ dist-builds/           artefatos de release (ignorado no git)
 16. **Pacote 1.2.0 — passe visual:** lanternas de freio, sombra esticada, squash de impacto, inclinação suavizada e poeira no acostamento; marcas de pneu e brilho molhado no asfalto; quarta camada de colinas, flores, postes, pássaros e neon na cidade; terceira linha de espuma, cintilância do sol e gaivotas no litoral; 19/19 testes e rebuild Web/Android/Windows.
 17. **Pacote 1.2.1 — responsivo Android:** título com rolagem, menu centralizado e duas colunas em paisagem curta (≤560 px de altura); painéis com cabeçalho fixo e corpo rolável; ajustes com quebra de linha; HUD e botões com piso de 10–14 px de borda segura; aviso de rotação só em celular no título e pausa automática em tablet; `resizeableActivity="true"`; 19/19 testes e rebuild Web/Android/Windows.
 18. **Pacote 1.2.2 — jogabilidade de toque:** o overlay transparente dos controles deixou de engolir os toques (camada `pointer-events-none`, só joystick e pedais capturam), então pausa e som voltam a funcionar com alvo de 44×40 px; joystick flutuante (anel sob o dedo, knob acompanhando, zona morta de 10%, curso de 36 px e retorno ao centro) vira padrão para todos com migração única e opção "Botões" ampliada (84/88/100 px); força centrífuga cai de 5,0 para 1,2 e uma assistência de faixa assenta o carro quando a direção é solta; 20/20 testes e rebuild Web/Android/Windows.
+19. **Pacote 1.2.3 — joystick e colisão:** a origem da direção passa a ser o toque real (antes era presa para dentro da zona, então o dedo na borda esquerda virava volante fixo à esquerda) e o knob usa o helper puro `stickFromDrag()` (curso 36 px, zona morta 10%); a assistência de faixa agora também cancela a força da curva sem direção; carro atingido não some nem é destruído: é empurrado de lado (3,6 m/s por 1,1 s), balança, solta faísca e fumaça, fica marcado como atingido (nunca pontua) e só recicla atrás da câmera; troca de faixa que cortaria o jogador (TTC < 1,6 s) é recusada; 22/22 testes, validação CDP em 914×411 e 780×360 e rebuild Web/Android/Windows.
 
 ## 6. Builds e artefatos
 
@@ -114,20 +115,20 @@ Pasta: `dist-builds/`
 
 | Arquivo | Tamanho |
 |---|---|
-| `Endurance-25D-1.2.2-debug.apk` | 6,63 MB |
-| `Endurance-25D-1.2.2-windows-x64.msi` | 3,70 MiB |
-| `Endurance-25D-1.2.2-windows-x64-setup.exe` | 2,69 MiB |
-| `Endurance-25D-1.2.2-windows-x64-portable.exe` | 10,0 MB |
-| `SHA256SUMS.txt` | hashes SHA-256 |
+| `Endurance-25D-1.2.3-debug.apk` | 6,30 MB |
+| `Endurance-25D-1.2.3-windows-x64.msi` | 3,70 MiB |
+| `Endurance-25D-1.2.3-windows-x64-setup.exe` | 2,69 MiB |
+| `Endurance-25D-1.2.3-windows-x64-portable.exe` | 9,55 MB |
+| `SHA256SUMS.txt` | hashes SHA-256 (1.2.3 e 1.2.2) |
 
-**SHA-256 (1.2.2):**
+**SHA-256 (1.2.3):**
 
 | Arquivo | SHA-256 |
 |---|---|
-| `Endurance-25D-1.2.2-debug.apk` | `007ad8673265a5ced9661c6bee42018a17ea47d79681fca1c20b3fd34fd2b194` |
-| `Endurance-25D-1.2.2-windows-x64.msi` | `e8a8fa9129af294fc85942cf39dc844cd3301b62419d10d11d9e97f89548d795` |
-| `Endurance-25D-1.2.2-windows-x64-portable.exe` | `cb12a968f9ec0dc03fcb1789ece7a916a9245e08c79f8cc80f1c05d2ead64484` |
-| `Endurance-25D-1.2.2-windows-x64-setup.exe` | `4885b60f0f048bd5c4674053163f5424bc3318e686514dd8eb081b28494f5b9a` |
+| `Endurance-25D-1.2.3-debug.apk` | `0c5eb766ebae80cc53e1485470e7eadf0f7591ea8fb165d3e10ec7438c7f6353` |
+| `Endurance-25D-1.2.3-windows-x64.msi` | `2f0ef2c286af755e03abee1526f87f8a4c09cd83b0bb7ba254530ab3e5c5ba9d` |
+| `Endurance-25D-1.2.3-windows-x64-portable.exe` | `11a3b292746c55f60a432ff097f3d77c8397879bf65a3904a360574e76d106b9` |
+| `Endurance-25D-1.2.3-windows-x64-setup.exe` | `612766c1bb32e13f946a45023f59651705576577ed22d21cc11c1c74131bb1e9` |
 
 **Web/PWA:** `out/` (export estático). Servir com `node scripts/serve-out.mjs 3010`.
 **Android:** `npm run android:debug` (requer JDK 21 + SDK 36).

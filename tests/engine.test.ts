@@ -15,6 +15,7 @@ import { computeDayConfig } from '../src/game/days';
 import { EnduranceEngine, simulateDay } from '../src/game/engine';
 import { opponentTint, playerTint } from '../src/game/palette';
 import { mulberry32 } from '../src/game/random';
+import { stickFromDrag } from '../src/game/touchSteer';
 import type { DayConfig, InputState } from '../src/game/types';
 import { createWeatherPlan, weatherAt } from '../src/game/weather';
 import { sim } from '../src/utils/simBus';
@@ -246,8 +247,8 @@ test('releasing the steering settles into the current lane', () => {
 
   for (let i = 0; i < 480; i++) engine.update(1 / 60, idle);
   const drift = Math.abs(engine.playerX - LANE_X[2]);
-  assert.ok(drift < 0.9, `hands-off should stay in lane (drift ${drift.toFixed(2)} m)`);
-  assert.ok(Math.abs(engine.playerVelX) < 0.8, `hands-off should stop sliding (${engine.playerVelX.toFixed(2)} m/s)`);
+  assert.ok(drift < 0.1, `hands-off must stay glued to the lane (drift ${drift.toFixed(2)} m)`);
+  assert.ok(Math.abs(engine.playerVelX) < 0.2, `hands-off should stop sliding (${engine.playerVelX.toFixed(2)} m/s)`);
 
   // Deliberate steering still overrides the assist.
   for (let i = 0; i < 45; i++) engine.update(1 / 60, { steer: -1, throttle: 0, brake: 0 });
@@ -430,6 +431,61 @@ test('lane changes stay off on days 1 and 2', () => {
       `day ${day} changed lanes`
     );
   }
+});
+
+test('touching the joystick near the screen edge never steers', () => {
+  // Regression: the origin used to be clamped inward, so a thumb resting on the
+  // left edge of the screen read as a permanent hard-left turn.
+  assert.equal(stickFromDrag(0).steer, 0, 'a fresh touch never steers');
+  assert.equal(stickFromDrag(0).knobX, 0);
+  assert.equal(stickFromDrag(2).steer, 0, 'inside the dead zone');
+  assert.equal(stickFromDrag(50).knobX, 36, 'knob stops at the ring edge');
+  assert.equal(stickFromDrag(50).steer, 1);
+  assert.equal(stickFromDrag(-50).steer, -1);
+  assert.ok(stickFromDrag(-18).steer < -0.3 && stickFromDrag(-18).steer > -0.5);
+});
+
+test('a hit car is shoved, not destroyed, and never scores a pass', () => {
+  const engine = new EnduranceEngine();
+  begin(engine, 2);
+  engine.config.visibleTarget = 0;
+  for (const other of engine.traffic.cars) other.active = false;
+  engine.speedKmh = 200;
+  engine.playerX = 0;
+  engine.playerVelX = 0;
+
+  const car = engine.traffic.cars[0];
+  Object.assign(car, {
+    active: true,
+    lane: 1,
+    targetLane: 1,
+    x: 0,
+    distanceAhead: 0.4,
+    speed: 55,
+    baseSpeed: 55,
+    counted: false,
+    changing: false,
+    hitTime: 0,
+    hitDir: 0,
+  });
+
+  const passesBefore = engine.carsPassed;
+  const collisionsBefore = engine.collisions;
+  engine.update(1 / 60, full);
+
+  assert.equal(engine.collisions, collisionsBefore + 1);
+  assert.equal(car.counted, true, 'a hit car cannot be counted as a clean pass');
+  assert.equal(car.active, true, 'the car must not be destroyed by the contact');
+  assert.ok(car.hitTime > 0.5, 'the impact reaction must be armed');
+  assert.ok(car.speed > 120, `the hit car should be knocked forward (${car.speed.toFixed(0)} km/h)`);
+
+  // The shove is visible for a few frames before the faster player pulls away.
+  for (let i = 0; i < 6; i++) engine.update(1 / 60, full);
+  assert.ok(Math.abs(car.x) > 0.1, `the hit car should be shoved sideways (${car.x.toFixed(2)} m)`);
+
+  for (let i = 0; i < 300; i++) engine.update(1 / 60, full);
+  assert.equal(engine.carsPassed, passesBefore, 'a hit car must never award a pass');
+  assert.equal(engine.carsPassed, 0);
 });
 
 /* --------------------------------------------------------------- runner */

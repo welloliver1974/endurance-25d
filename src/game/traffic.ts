@@ -9,6 +9,7 @@ import {
   OPEN_LANE_WINDOW,
   OPPONENT_HALF_WIDTH,
   PLAYER_HALF_WIDTH,
+  ROAD_HALF_WIDTH,
   TRAFFIC_POOL,
 } from './constants';
 import type { DayConfig, TrafficCar } from './types';
@@ -37,6 +38,8 @@ function makeCar(): TrafficCar {
     signal: 0,
     targetLane: 1,
     spawnFlash: 0,
+    hitTime: 0,
+    hitDir: 0,
   };
   return car;
 }
@@ -56,6 +59,8 @@ function resetCar(car: TrafficCar): void {
   car.changing = false;
   car.signal = 0;
   car.spawnFlash = 0;
+  car.hitTime = 0;
+  car.hitDir = 0;
 }
 
 /**
@@ -222,11 +227,35 @@ export class TrafficDirector {
   }
 
   /**
+   * A lane change takes roughly 1.3 s (signal plus merge). A car that merges
+   * into the player's lane inside that window would cut the player off at
+   * 240 km/h, which reads as an unavoidable hit. Keep those cars in their lane.
+   */
+  private cutsOffPlayer(
+    car: TrafficCar,
+    targetLane: number,
+    playerSpeedKmh: number,
+    playerX: number,
+  ): boolean {
+    if (car.distanceAhead < 0) return false;
+    if (Math.abs(LANE_X[targetLane] - playerX) > PLAYER_HALF_WIDTH + OPPONENT_HALF_WIDTH + 0.6) {
+      return false;
+    }
+    const closing = (playerSpeedKmh - car.speed) / 3.6;
+    if (closing <= 1) return false;
+    return car.distanceAhead / closing < 1.6;
+  }
+
+  /**
    * Relative speeds can eventually line three lanes up. Far from the player,
    * let one of those cars merge into a free lane: it is a natural-looking way
    * to keep a passing line open without teleporting anyone.
    */
-  private breakWalls(config: DayConfig): void {
+  private breakWalls(
+    config: DayConfig,
+    playerSpeedKmh: number,
+    playerX: number,
+  ): void {
     if (config.laneChangeChance <= 0) return;
     let started = 0;
     for (const car of this.cars) {
@@ -241,6 +270,7 @@ export class TrafficDirector {
       for (const target of [car.lane - 1, car.lane + 1]) {
         if (target < 0 || target > 2) continue;
         if (!this.laneClear(target, car.distanceAhead, MIN_SPACING * 1.3, car)) continue;
+        if (this.cutsOffPlayer(car, target, playerSpeedKmh, playerX)) continue;
 
         const after = this.lanesNear(car.distanceAhead, LANE_WINDOW * 2.2, car);
         after[target] = true;
@@ -268,13 +298,35 @@ export class TrafficDirector {
       if (car.distanceAhead > DRAW_DISTANCE + 12) car.active = false;
     }
 
-    // 1b. Break accidental three-lane walls far from the player.
-    this.breakWalls(config);
+    // 1b. Impact reaction: a car that has just been hit swerves away, loses
+    // speed, then eases back into its own lane. It never disappears on contact,
+    // so a collision reads as a shove instead of a ghost hit.
+    for (const car of this.cars) {
+      if (!car.active) continue;
+      if (car.hitTime > 0) {
+        car.hitTime -= dt;
+        // Shoved all the way out of the racing line (shoulder/outer lane), so
+        // the player drives past it instead of bumping the same car again.
+        car.x = clamp(
+          car.x + car.hitDir * 3.6 * dt,
+          -(ROAD_HALF_WIDTH - 0.9),
+          ROAD_HALF_WIDTH - 0.9,
+        );
+        // Knocked forward by the impact, then it settles back to its cruising speed.
+        car.speed += (car.baseSpeed - car.speed) * Math.min(1, dt * 1.7);
+        if (car.hitTime <= 0) car.speed = car.baseSpeed;
+      } else if (!car.changing && Math.abs(car.x - LANE_X[car.lane]) > 0.02) {
+        car.x += (LANE_X[car.lane] - car.x) * Math.min(1, dt * 2.2);
+      }
+    }
+
+    // 1c. Break accidental three-lane walls far from the player.
+    this.breakWalls(config, playerSpeedKmh, playerX);
 
     // 2. Lane-change intent: only late days, only far from the player.
     if (config.laneChangeChance > 0) {
       for (const car of this.cars) {
-        if (!car.active || car.changing) continue;
+        if (!car.active || car.changing || car.hitTime > 0) continue;
         car.laneTimer -= dt;
         if (car.laneTimer > 0) continue;
 
@@ -288,6 +340,7 @@ export class TrafficDirector {
         const target = car.lane + dir;
         if (target < 0 || target > 2) continue;
         if (!this.laneClear(target, car.distanceAhead, MIN_SPACING * 1.3, car)) continue;
+        if (this.cutsOffPlayer(car, target, playerSpeedKmh, playerX)) continue;
 
         const near = this.lanesNear(car.distanceAhead, LANE_WINDOW * 2.2, car);
         near[target] = true;
@@ -302,11 +355,11 @@ export class TrafficDirector {
     // 3. Traffic keeps its own lane: slower car ahead caps the follower.
     for (let i = 0; i < this.cars.length; i++) {
       const a = this.cars[i];
-      if (!a.active || a.changing) continue;
+      if (!a.active || a.changing || a.hitTime > 0) continue;
       for (let j = 0; j < this.cars.length; j++) {
         if (i === j) continue;
         const b = this.cars[j];
-        if (!b.active || this.laneOf(b) !== a.lane) continue;
+        if (!b.active || b.hitTime > 0 || this.laneOf(b) !== a.lane) continue;
         const gap = b.distanceAhead - a.distanceAhead;
         if (gap > 0 && gap < MIN_SPACING * 1.4 && a.speed > b.speed) {
           a.speed = b.speed;
@@ -327,24 +380,42 @@ export class TrafficDirector {
       }
     }
 
-    // 5. Collisions with the player (forgiving AABB).
+    // 5. Collisions with the player (forgiving AABB). A car that was just hit is
+    // skipped, so one impact cannot turn into a chain of hits on the same car.
     for (const car of this.cars) {
-      if (!car.active) continue;
+      if (!car.active || car.hitTime > 0) continue;
       if (Math.abs(car.distanceAhead) >= CAR_HALF_LENGTH + 0.45) continue;
       if (Math.abs(car.x - playerX) >= PLAYER_HALF_WIDTH + OPPONENT_HALF_WIDTH - 0.45) continue;
 
-      const rear = car.distanceAhead >= 0;
+      // A rear-end is a mostly head-on overlap with a slower car. A lateral
+      // overlap (lane-change sideswipe) keeps more of the player speed.
+      const lateral = Math.abs(car.x - playerX);
+      const rear = playerSpeedKmh > car.speed + 8 && lateral < 1.05;
       const intensity = clamp(Math.abs(playerSpeedKmh - car.speed) / 110, 0.2, 1);
       callbacks.onCollision(car, intensity, rear);
+
+      // Shove the opponent out of the way instead of letting the player drive
+      // through it. A hit car is not scored as a clean pass.
+      const side = Math.sign(car.x - playerX);
+      car.counted = true;
+      car.changing = false;
+      car.hitTime = 1.1;
+      car.hitDir = side !== 0 ? side : car.lane === 0 ? -1 : car.lane === 2 ? 1 : playerX >= 0 ? 1 : -1;
+      // Knocked forward by the impact so it stays visible while it swerves,
+      // then it settles back to its cruising speed.
+      car.speed = Math.min(200, Math.max(car.speed * 0.55, playerSpeedKmh * 0.9));
       break;
     }
 
-    // 6. Overtakes + recycling.
+    // 6. Overtakes + recycling. A hit car never scores a pass, but it still
+    // frees its pool slot like any other overtaken car.
     for (const car of this.cars) {
       if (!car.active) continue;
-      if (!car.counted && car.distanceAhead < -CAR_HALF_LENGTH) {
-        car.counted = true;
-        callbacks.onPass(car);
+      if (car.distanceAhead < -CAR_HALF_LENGTH) {
+        if (!car.counted) {
+          car.counted = true;
+          callbacks.onPass(car);
+        }
         car.active = false;
       }
     }

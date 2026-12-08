@@ -108,6 +108,9 @@ export function Traffic() {
 
       mesh.visible = true;
       mesh.position.set(x, 0.95 + bounce, -ahead);
+      // Post-impact wobble: the shove is visible even before the car merges back.
+      mesh.rotation.z =
+        car.hitTime > 0 ? Math.sin((1.1 - car.hitTime) * 46 + i) * 0.17 * Math.min(1, car.hitTime * 3) : 0;
       const wanted = materials[car.color % materials.length];
       if (wanted && mesh.material !== wanted) mesh.material = wanted;
 

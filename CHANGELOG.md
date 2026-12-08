@@ -1,6 +1,31 @@
 # Changelog
 
-All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, V1.2.1 fixes the responsive layout on Android phones and tablets, and V1.2.2 fixes touch gameplay (HUD taps, joystick and hands-off drift).
+All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, V1.2.1 fixes the responsive layout on Android phones and tablets, V1.2.2 fixes touch gameplay (HUD taps, joystick and hands-off drift), and V1.2.3 fixes the joystick pulling left and cars vanishing on contact.
+
+## [1.2.3] — 2026-12-08
+
+### Fixed
+
+- **Joystick pulling the car to the left:** the steering origin was clamped inward to the stick zone, but the direction was measured from the clamped origin. A thumb resting near the left edge of the screen therefore read as a permanent hard-left turn. The origin is now the real touch point, the knob is computed by the pure `stickFromDrag()` helper (36 px travel, 10% dead zone) and the ring/hint sit inside the zone. Touching the edge and holding GAS keeps the knob at `translateX(0px)` and the car straight.
+- **Car sliding on curves with the steering released:** the lane assist now also cancels the centrifugal push when no steering is held and the car is on the road, so it settles in the lane instead of drifting into the guardrail.
+- **Cars vanishing or being driven through on contact:** a hit car is no longer destroyed. It is shoved sideways (3.6 m/s for 1.1 s), wobbles, emits sparks and smoke, keeps its place on the road and is only recycled once it is behind the camera. It is marked as hit so it never awards a pass, and the player keeps the existing speed loss and screen shake.
+- **Traffic cars cutting the player off:** a lane change (or a wall break) that would merge into the player's lane with a time-to-collision under 1.6 s is now refused, so opponents no longer appear directly in front of the player.
+
+### Changed
+
+- The density test driver now behaves like a competent human (250 km/h, decides only at lane centres, changes lane only with enough gap), so the simulation measures the playable road instead of masking traffic bugs.
+- Version **1.2.3**, Android `versionCode` 10, new service-worker cache (`endurance-25d-v1.2.3-2026.12.08`). The service-worker cache string had stayed at 1.2.1 in the previous release and is corrected here.
+
+### Verification
+
+- `npx tsc --noEmit` — clean.
+- `npm test` — **22/22** tests passed, including new tests for the joystick edge, the shoved (not destroyed) car with no pass scored, and the day densities (D1 181/150, D2 251/220, D3 229/220, D4 236/220, D5 239/220).
+- Touch regression through Chrome DevTools Protocol at 914×411 and 780×360 (mobile, touch emulation): edge touch + GAS kept `knob translateX(0px)` and `x ≈ 0` while the speed rose; a forced collision kept the car active with `hitTime 1.1`, shoved it from x 0 to 2.1 m, and left `carsPassed` unchanged.
+- `npm run build` succeeded.
+
+### Artifacts
+
+See `dist-builds/SHA256SUMS.txt` for the 1.2.3 hashes.
 
 ## [1.2.2] — 2026-12-08
 

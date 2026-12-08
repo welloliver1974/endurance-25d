@@ -1,16 +1,32 @@
-# QA and release evidence — Endurance 25D 1.2.2
+# QA and release evidence — Endurance 25D 1.2.3
 
-This document records how the 1.2.2 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
+This document records how the 1.2.3 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
 
 ## Automated checks
 
 | Check | Command | Result |
 |---|---|---|
-| Deterministic engine + traffic suite | `npm test` | **20/20 passed** |
+| Deterministic engine + traffic suite | `npm test` | **22/22 passed** |
 | TypeScript | `npx tsc --noEmit` | clean, no diagnostics |
-| Static web export | `npm run build` | success, `out/`, First Load JS **109 kB** |
-| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.63 MB |
-| Windows bundles | `npm run desktop:build` | MSI 3.70 MiB, NSIS setup 2.69 MiB, portable EXE 10.0 MB |
+| Static web export | `npm run build` | success, `out/`, First Load JS **110 kB** |
+| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.30 MB, `versionCode 10` / `versionName 1.2.3` |
+| Windows bundles | `npm run desktop:build` | MSI 3.70 MiB, NSIS setup 2.69 MiB, portable EXE 9.55 MB |
+
+## Touch gameplay verification (1.2.3)
+
+Driven through the Chrome DevTools Protocol against the dev server, with `mobile: true`, `setTouchEmulationEnabled` (5 points) and real `Input.dispatchTouchEvent` events. The engine was read through the dev-only `window.__endurance` hook.
+
+| Check | Evidence |
+|---|---|
+| Joystick edge (914×411) | Touch at x=28 (zone starts at 20) + GAS held: knob stayed `translateX(0px)`, car stayed at `x≈0` (`vx -0.006`) while the speed rose 112 → 255 km/h |
+| Joystick edge (780×360) | Same check: knob `translateX(0px)`, `x=0.01`, speed 112 → 208 km/h |
+| HUD targets | `.hud-icon-btn` measured **44×40 px** at both sizes |
+| Collision shove | Forced hit: car stayed `active`, `hitTime 1.1`, `hitDir 1`, `counted true`, shoved x 0 → 1.08 → 2.10 m, recycled only at `distanceAhead -2.08` |
+| No pass scored | `carsPassed` was 3 before and 3 after the hit |
+| Density | D1 181/150 · D2 251/220 · D3 229/220 · D4 236/220 · D5 239/220 |
+
+The 1.2.2 evidence below still applies to the HUD overlay, the floating stick and the pause/mute taps.
+
 
 ## Touch gameplay verification (1.2.2)
 

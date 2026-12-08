@@ -3,17 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { input } from '@/game/input';
+import { stickFromDrag } from '@/game/touchSteer';
 import { useGameStore } from '@/store/gameStore';
 import { sound } from '@/utils/soundEngine';
 
 type TouchKey = 'left' | 'right' | 'gas' | 'brake';
 
 const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
-
-/** Full steering lock, in CSS pixels, measured from where the thumb landed. */
-const STICK_TRAVEL = 36;
-/** Ignore tiny thumb movements so the car does not twitch. */
-const STICK_DEADZONE = 0.1;
 
 export function MobileControls() {
   const controlScheme = useGameStore((s) => s.settings.controlScheme);
@@ -89,11 +85,9 @@ export function MobileControls() {
   });
 
   const steerFrom = (clientX: number) => {
-    const dx = clamp(clientX - stickOriginX.current, -STICK_TRAVEL, STICK_TRAVEL);
-    const raw = dx / STICK_TRAVEL;
-    const magnitude = Math.max(0, (Math.abs(raw) - STICK_DEADZONE) / (1 - STICK_DEADZONE));
-    input.setTouch({ dragX: Math.sign(raw) * magnitude });
-    if (stickKnob.current) stickKnob.current.style.transform = `translateX(${dx}px)`;
+    const { knobX, steer } = stickFromDrag(clientX - stickOriginX.current);
+    input.setTouch({ dragX: steer });
+    if (stickKnob.current) stickKnob.current.style.transform = `translateX(${knobX}px)`;
   };
 
   const onStickDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -110,15 +104,16 @@ export function MobileControls() {
     if (radius < 24) return;
 
     // Floating stick: the ring appears under the thumb, so it works whether the
-    // player holds the phone with one hand or two.
-    const originX = clamp(event.clientX - rect.left, radius, Math.max(radius, rect.width - radius));
+    // player holds the phone with one hand or two. The steering origin is the
+    // raw touch point (never clamped), otherwise thumbing the left edge of the
+    // screen would read as a permanent hard-left turn.
     const originY = clamp(event.clientY - rect.top, radius, Math.max(radius, rect.height - radius));
 
-    stickOriginX.current = rect.left + originX;
+    stickOriginX.current = event.clientX;
     stickPointer.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
 
-    base.style.left = `${originX}px`;
+    base.style.left = `${event.clientX - rect.left}px`;
     base.style.top = `${originY}px`;
     base.classList.add('active');
     zone.classList.add('active');

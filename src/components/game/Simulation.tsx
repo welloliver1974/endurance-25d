@@ -37,6 +37,9 @@ export function Simulation() {
           fx.spark = 1;
           fx.sparkX = sim.playerX;
           fx.sparkZ = 0;
+          fx.smoke = 1;
+          fx.smokeX = sim.playerX;
+          fx.smokeZ = 0;
           break;
         case 'scrape':
           sound.playCollision(0.2);

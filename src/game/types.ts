@@ -39,6 +39,10 @@ export interface TrafficCar {
   signal: number;
   targetLane: number;
   spawnFlash: number;
+  /** Seconds left in the post-impact swerve (0 = driving normally). */
+  hitTime: number;
+  /** -1 pushes the car left, +1 pushes it right. */
+  hitDir: number;
 }
 
 export interface IcePatch {
