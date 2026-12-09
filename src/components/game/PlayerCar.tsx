@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { playerTint } from '@/game/palette';
 import { createGlowTexture, createSoftRadial } from '@/utils/textures';
 import { sim } from '@/utils/simBus';
+import { fx } from '@/utils/fxBus';
+import { calculateTurnDirection } from '@/game/v2-lighting';
 
 const SPRITE_ORDER = ['/sprites/player-car.png', '/sprites/player-car-left.png', '/sprites/player-car-right.png'];
 
@@ -111,8 +113,16 @@ export function PlayerCar() {
       if (!tail) continue;
       tail.visible = tailVisible;
     }
-    if (tailLeft.current) tailLeft.current.position.set(sim.playerX - 0.58, 0.7, 0.28);
-    if (tailRight.current) tailRight.current.position.set(sim.playerX + 0.58, 0.7, 0.28);
+    if (tailLeft.current) {
+      tailLeft.current.position.set(sim.playerX - 0.58, 0.7, 0.28);
+      // Dynamic rear taillights that pulse based on curve
+      tail.material.opacity = tailVisible ? 0.95 * (1 + sim.curve * 0.2) : 0;
+    }
+    if (tailRight.current) {
+      tailRight.current.position.set(sim.playerX + 0.58, 0.7, 0.28);
+      // Dynamic rear taillights that pulse based on curve
+      tailRight.material.opacity = tailVisible ? 0.95 * (1 + sim.curve * 0.2) : 0;
+    }
   });
 
   return (
