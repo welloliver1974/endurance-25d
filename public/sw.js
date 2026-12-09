@@ -1,5 +1,5 @@
 /* Endurance 25D service worker — offline-first shell for the static export. */
-const CACHE = 'endurance-25d-v1.2.7-2026.12.09';
+const CACHE = 'endurance-25d-v1.3.0-2026.12.09';
 const PRECACHE = [
   './',
   './index.html',
