@@ -35,6 +35,7 @@ import { hashSeed, mulberry32 } from './random';
 import { TrafficDirector } from './traffic';
 import { createWeatherPlan, weatherAt } from './weather';
 import { phaseFor, lightFor, sim } from '../utils/simBus';
+import { calculateDrift, calculateSpeedBonus, checkDynamicAchievements, applySpeedModeToDrift, type DriftState, type SpeedBonusState, type AchievementProgress } from './v2-gameplay';
 import type {
   DayConfig,
   DayResult,
@@ -123,6 +124,26 @@ export class EnduranceEngine {
   private snowActive = false;
   private onIce = false;
   private offroad = false;
+
+  // V2 Gameplay mechanics
+  private driftState: DriftState = {
+    isDrifting: false,
+    driftTimer: 0,
+    driftScore: 0,
+    lastDriftDirection: 0,
+  };
+  private speedBonusState: SpeedBonusState = {
+    lastSpeedBonus: 0,
+    consecutiveHighSpeed: 0,
+  };
+  private achievementProgress: AchievementProgress = {
+    driftMaster: 0,
+    speedDemon: 0,
+    nightRunner: false,
+    cleanRacer: 0,
+    laneMaster: 0,
+  };
+  private newAchievements: string[] = [];
 
   start(options: StartOptions): void {
     this.mode = options.mode;
@@ -416,6 +437,23 @@ export class EnduranceEngine {
     this.distance += (this.speedKmh / 3.6) * dt;
     this.topSpeed = Math.max(this.topSpeed, this.speedKmh);
 
+    // V2: Drift mechanics
+    this.driftState = calculateDrift(
+      input,
+      this.playerX,
+      this.playerVelX,
+      this.speedKmh,
+      this.offroad,
+      this.onIce,
+      this.driftState
+    );
+
+    // V2: Apply speed mode to drift
+    this.driftState = applySpeedModeToDrift(this.driftState, this.speedMode, input.throttle);
+
+    // V2: Speed bonus on pass events
+    // (handled in onPass callback with scoreMultiplier)
+
     // Gears.
     const gear = gearFor(this.speedKmh);
     if (gear !== this.gear) {
@@ -429,7 +467,9 @@ export class EnduranceEngine {
     this.traffic.update(dt, this.speedKmh, this.playerX, {
       onPass: () => {
         this.carsPassed += 1;
-        this.score += Math.round(PASS_SCORE * this.scoreMultiplier());
+        const { score, newState } = calculateSpeedBonus(this.speedKmh, PASS_SCORE, this.speedBonusState);
+        this.speedBonusState = newState;
+        this.score += Math.round(score * this.scoreMultiplier());
         this.push({ type: 'pass' });
       },
       onCollision: (car, intensity, rear) => {
@@ -467,6 +507,22 @@ export class EnduranceEngine {
     const secondsLeft = Math.max(0, this.timeLeft);
     this.score += DAY_CLEAR_BONUS * this.day + Math.round(PASS_SCORE * secondsLeft);
     const finalDay = this.mode === 'campaign' && this.day >= CAMPAIGN_DAYS;
+
+    // V2: Check dynamic achievements at day end
+    const phase = this.phase();
+    const { newProgress, newAchievements } = checkDynamicAchievements(
+      this.achievementProgress,
+      this.events,
+      this.driftState,
+      this.topSpeed,
+      this.collisions,
+      this.day,
+      phase,
+      this.mode
+    );
+    this.achievementProgress = newProgress;
+    this.newAchievements = newAchievements;
+
     if (finalDay) {
       this.score += TROPHY_BONUS;
       this.status = 'trophy';
@@ -566,6 +622,13 @@ export class EnduranceEngine {
     sim.lowTime = this.timeLeft < LOW_TIME_SECONDS && this.status === 'playing';
     sim.city = this.config ? this.config.city : false;
     sim.paused = this.status !== 'playing';
+
+    // V2: Sync new gameplay state
+    sim.driftScore = this.driftState.driftScore;
+    sim.isDrifting = this.driftState.isDrifting;
+    sim.newAchievements = this.newAchievements;
+    sim.topSpeed = this.topSpeed;
+    this.newAchievements = []; // Clear after sync
   }
 }
 

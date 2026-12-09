@@ -51,6 +51,12 @@ export interface SimBus {
   shake: number;
   collision: number;
   startedAt: number;
+
+  // V2 additions
+  driftScore: number;
+  isDrifting: boolean;
+  newAchievements: string[];
+  topSpeed: number;
 }
 
 export const sim: SimBus = {
@@ -84,4 +90,10 @@ export const sim: SimBus = {
   shake: 0,
   collision: 0,
   startedAt: 0,
+
+  // V2 additions
+  driftScore: 0,
+  isDrifting: false,
+  newAchievements: [],
+  topSpeed: 0,
 };
