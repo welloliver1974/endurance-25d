@@ -30,6 +30,29 @@ $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 
 `android/local.properties` is generated on the first Gradle build and is git-ignored.
 
+### Troubleshooting the Android build
+
+**`Android Gradle plugin requires Java 17 to run. You are currently using Java 11.`**
+
+Gradle ignores whatever `java -version` prints: it reads `JAVA_HOME`. A stray
+`C:\Program Files\Zulu\zulu-11-jre` in that variable wins over the JDK bundled with Android Studio.
+Set it for the current shell (Android Studio ships JDK 21 in `jbr`):
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+& "$env:JAVA_HOME\bin\java.exe" -version    # must print 21.x (17+ is the floor)
+npm run android:debug
+```
+
+If the variable has to stick outside the shell, set it in *System Properties → Environment Variables*
+and reopen the terminal — never rely on `java -version` succeeding, because `java` on `PATH` and
+`JAVA_HOME` are independent and Gradle only reads the latter.
+
+> [!warning] `call npm ...` is a CMD builtin — PowerShell rejects it
+> In PowerShell, type the script directly: `npm run desktop:build`. The `call` prefix only exists in
+> `cmd.exe` and produces `CommandNotFoundException`, which reads like a broken build but never ran
+> anything.
+
 ## Web / PWA
 
 ```bash
