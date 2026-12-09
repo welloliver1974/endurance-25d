@@ -1,6 +1,6 @@
-# QA and release evidence — Endurance 25D 1.2.6
+# QA and release evidence — Endurance 25D 1.2.7
 
-This document records how the 1.2.6 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
+This document records how the 1.2.7 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
 
 ## Automated checks
 
@@ -9,8 +9,26 @@ This document records how the 1.2.6 build was verified. Commands were run on Win
 | Deterministic engine + traffic suite | `npm test` | **22/22 passed** |
 | TypeScript | `npx tsc --noEmit` | clean, no diagnostics |
 | Static web export | `npm run build` | success, `out/` |
-| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.39 MB, `versionCode 13` / `versionName 1.2.6` |
+| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.39 MB, `versionCode 14` / `versionName 1.2.7` |
 | Windows bundles | `npm run desktop:build` | MSI 3.78 MiB, NSIS setup 2.78 MiB, portable EXE 9.64 MB |
+
+## Chase camera verification (1.2.7)
+
+Driven through CDP at 1280×800 with the dev-only `window.__endurance` hook: traffic disabled,
+120 km/h, hands off, car placed at each lane centre (-2.7 / 0 / +2.7 m) and left to settle for
+over 1.1 s so the smoothed follow converged. Measured from the screenshots (white/red body
+columns between y 460-570; rear-tyre span at y=545):
+
+| Lane | Before (1.2.6) | After (1.2.7) |
+|---|---|---|
+| Left (-2.7 m) | centre offset -259 px, body 79 px wide | offset +4 px; tyre span 541-738 px |
+| Centre (0 m) | offset -1.5 px, body 88 px wide | offset -1.5 px; tyre span 541-738 px |
+| Right (+2.7 m) | centre offset +259 px, body 77 px wide | offset -1.5 px; tyre span 541-738 px |
+
+The car has the same size and screen position in every lane: the sprite is always seen straight
+from behind, and the road slides during lane changes instead of the car appearing tilted.
+
+The steering-pose evidence below (1.2.6) still applies.
 
 ## Steering pose verification (1.2.6)
 

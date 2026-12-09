@@ -1,6 +1,26 @@
 # Changelog
 
-All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, V1.2.1 fixes the responsive layout on Android phones and tablets, V1.2.2 fixes touch gameplay (HUD taps, joystick and hands-off drift), V1.2.3 fixes the joystick pulling left and cars vanishing on contact, V1.2.4 makes a collision knock the player back and fixes the Inertia mode, and V1.2.5 stops the player car looking square in curves and clipping through the guardrail, and V1.2.6 turns only the front wheels instead of the whole car.
+All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, V1.2.1 fixes the responsive layout on Android phones and tablets, V1.2.2 fixes touch gameplay (HUD taps, joystick and hands-off drift), V1.2.3 fixes the joystick pulling left and cars vanishing on contact, V1.2.4 makes a collision knock the player back and fixes the Inertia mode, and V1.2.5 stops the player car looking square in curves and clipping through the guardrail, V1.2.6 turns only the front wheels instead of the whole car, and V1.2.7 moves the camera behind the car so it never looks tilted in a side lane.
+
+## [1.2.7] — 2026-12-09
+
+### Fixed
+
+- **Car no longer looks tilted in the side lanes:** the chase camera used to stay fixed at the centre of the road, so in a side lane the flat rear sprite was seen ~23° from the side (and ~40° at the guardrail) while showing 0% of the car's flank — read as the whole car angled towards its lane, even with hands off. The camera now follows the car laterally (smoothed, 0.18 s time constant) and aims at the same X, so the sprite is always seen straight from behind and the road slides during lane changes instead.
+
+### Changed
+
+- Version **1.2.7**, Android `versionCode` 14, new service-worker cache (`endurance-25d-v1.2.7-2026.12.09`). Physics, steering poses and FOV/shake behaviour unchanged.
+
+### Verification
+
+- `npx tsc --noEmit` — clean.
+- `npm test` — **22/22** tests passed.
+- Measured through CDP at 1280×800 (120 km/h, hands off, each lane centre): before, the car body sat 259 px left/right of screen centre in the side lanes and measured 77–79 px wide vs 88 px in the centre lane; after, the offset is at most 4 px in every lane and the rear-tyre span is identical (541–738 px) in all three.
+
+### Artifacts
+
+See `dist-builds/SHA256SUMS.txt` for the 1.2.7 hashes.
 
 ## [1.2.6] — 2026-12-08
 

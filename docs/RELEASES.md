@@ -18,6 +18,27 @@ All shipped versions, in order. The detailed per-version notes live in
 | 1.2.4 | 2026-12-08 | Collision knocks the player back; Inertia mode fixed |
 | 1.2.5 | 2026-12-08 | Player car stays upright in curves and inside the guardrail |
 | 1.2.6 | 2026-12-08 | Only the front wheels turn; the car body never turns |
+| 1.2.7 | 2026-12-09 | Chase camera follows the car; no more tilted look in side lanes |
+
+---
+
+## 1.2.7 — Chase camera behind the car
+
+- **Camera:** follows `playerX` laterally with smoothing (0.18 s time constant) and aims at
+  the same X, so the rear sprite is seen straight-on in every lane and at the guardrail; the
+  road slides during lane changes. No physics or input change.
+- **Android:** `versionCode` 14, service-worker cache `endurance-25d-v1.2.7-2026.12.09`.
+- Verified through CDP at 1280×800, 120 km/h, hands off: screen-centre offset at most 4 px in
+  all lanes (was ±259 px) and an identical rear-tyre span (541–738 px) in all three lanes;
+  22/22 engine tests.
+- GitHub release: <https://github.com/welloliver1974/endurance-25d/releases/tag/v1.2.7>
+
+| File | SHA-256 |
+|---|---|
+| `Endurance-25D-1.2.7-debug.apk` | `7caa2988dfbd5d670cae45a039e10f30c03d6b3d565bad7baaef2f5ed6638dfa` |
+| `Endurance-25D-1.2.7-windows-x64.msi` | `66c2fd84189c51a09d8e96aa4fa8edaab8b64c5aef48375400177f65c9e40c24` |
+| `Endurance-25D-1.2.7-windows-x64-setup.exe` | `dfa994d6048a8b2292f0f6c12bc3dca559a24790775bcfb5a811c934af54af67` |
+| `Endurance-25D-1.2.7-windows-x64-portable.exe` | `1e1841854254f2eadba65a8614484c260fddfbf79a40a7fc2a4d7138177d57e4` |
 
 ---
 
