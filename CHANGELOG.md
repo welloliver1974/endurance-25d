@@ -1,6 +1,28 @@
 # Changelog
 
-All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, V1.2.1 fixes the responsive layout on Android phones and tablets, V1.2.2 fixes touch gameplay (HUD taps, joystick and hands-off drift), V1.2.3 fixes the joystick pulling left and cars vanishing on contact, V1.2.4 makes a collision knock the player back and fixes the Inertia mode, and V1.2.5 stops the player car looking square in curves and clipping through the guardrail.
+All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, V1.1.4 made the guardrail solid, V1.2.0 is the visual-polish pass, V1.2.1 fixes the responsive layout on Android phones and tablets, V1.2.2 fixes touch gameplay (HUD taps, joystick and hands-off drift), V1.2.3 fixes the joystick pulling left and cars vanishing on contact, V1.2.4 makes a collision knock the player back and fixes the Inertia mode, and V1.2.5 stops the player car looking square in curves and clipping through the guardrail, and V1.2.6 turns only the front wheels instead of the whole car.
+
+## [1.2.6] — 2026-12-08
+
+### Fixed
+
+- **Turning the wheel no longer turns the whole car:** the body never rotates or stretches with steering anymore. The curve-wide squash was removed, and the pose is driven by the smoothed steering input instead of lateral velocity.
+- **Only the front wheels angle:** five poses were generated from the centre sprite by rotating just the front-wheel regions (−20°/−10°/0°/+10°/+20°), leaving every other pixel of the body identical. The old left/right sprites (which differed from the centre art only at the front wheels) were retired.
+
+### Changed
+
+- Version **1.2.6**, Android `versionCode` 13, new service-worker cache (`endurance-25d-v1.2.6-2026.12.08`) with the new pose sprites in the precache.
+
+### Verification
+
+- `npx tsc --noEmit` — clean.
+- `npm test` — **22/22** tests passed (physics unchanged).
+- Pixel comparison: each pose differs from the centre sprite only inside the front-wheel zones (y ≤ 125); the body below is identical.
+- Visual check through Chrome DevTools Protocol at 914×411 with the keyboard held: full left lock shows an upright body with front wheels angled left; full right lock the same, mirrored. The guardrail clamp from 1.2.5 still applies.
+
+### Artifacts
+
+See `dist-builds/SHA256SUMS.txt` for the 1.2.6 hashes.
 
 ## [1.2.5] — 2026-12-08
 

@@ -1,5 +1,5 @@
 /* Endurance 25D service worker — offline-first shell for the static export. */
-const CACHE = 'endurance-25d-v1.2.5-2026.12.08';
+const CACHE = 'endurance-25d-v1.2.6-2026.12.08';
 const PRECACHE = [
   './',
   './index.html',
@@ -12,8 +12,10 @@ const PRECACHE = [
   './icons/apple-touch-icon.png',
   './icons/og-image.png',
   './sprites/player-car.png',
-  './sprites/player-car-left.png',
-  './sprites/player-car-right.png',
+  './sprites/player-car-s-l1.png',
+  './sprites/player-car-s-l2.png',
+  './sprites/player-car-s-r1.png',
+  './sprites/player-car-s-r2.png',
   './sprites/car-blue.png',
   './sprites/car-green.png',
   './sprites/car-purple.png',

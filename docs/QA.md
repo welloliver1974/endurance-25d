@@ -1,6 +1,6 @@
-# QA and release evidence — Endurance 25D 1.2.5
+# QA and release evidence — Endurance 25D 1.2.6
 
-This document records how the 1.2.5 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
+This document records how the 1.2.6 build was verified. Commands were run on Windows 11 with Node 26.1.0, npm 12.0.2, Android SDK 36, JDK 21 (Android Studio JBR), Rust 1.99.1 and WebView2.
 
 ## Automated checks
 
@@ -9,8 +9,25 @@ This document records how the 1.2.5 build was verified. Commands were run on Win
 | Deterministic engine + traffic suite | `npm test` | **22/22 passed** |
 | TypeScript | `npx tsc --noEmit` | clean, no diagnostics |
 | Static web export | `npm run build` | success, `out/` |
-| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.30 MB, `versionCode 12` / `versionName 1.2.5` |
-| Windows bundles | `npm run desktop:build` | MSI 3.70 MiB, NSIS setup 2.69 MiB, portable EXE 9.55 MB |
+| Android debug APK | `npm run android:debug` | `BUILD SUCCESSFUL`, APK 6.39 MB, `versionCode 13` / `versionName 1.2.6` |
+| Windows bundles | `npm run desktop:build` | MSI 3.78 MiB, NSIS setup 2.78 MiB, portable EXE 9.64 MB |
+
+## Steering pose verification (1.2.6)
+
+Poses were generated from the centre sprite by rotating only the front-wheel regions
+(−20°/−10°/0°/+10°/+20°). A pixel diff against the centre sprite confirms every pose differs
+only inside the front-wheel zones (y ≤ 125 of 256); the body is identical.
+
+Driven through the Chrome DevTools Protocol at 914×411 with real keyboard events (W held for
+speed, A/D for full lock):
+
+| Check | Evidence |
+|---|---|
+| Full left lock | Body upright and unrotated; both front wheels angled left |
+| Full right lock | Body upright; front wheels angled right; car clamped inside the guardrail |
+
+The 1.2.5 evidence below still applies to the guardrail clamp.
+
 
 ## Player car pose verification (1.2.5)
 

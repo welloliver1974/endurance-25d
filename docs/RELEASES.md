@@ -17,6 +17,26 @@ All shipped versions, in order. The detailed per-version notes live in
 | 1.2.3 | 2026-12-08 | Joystick edge fix, collision shove instead of vanishing cars |
 | 1.2.4 | 2026-12-08 | Collision knocks the player back; Inertia mode fixed |
 | 1.2.5 | 2026-12-08 | Player car stays upright in curves and inside the guardrail |
+| 1.2.6 | 2026-12-08 | Only the front wheels turn; the car body never turns |
+
+---
+
+## 1.2.6 — Front wheels only
+
+- **Steering pose:** the car body never rotates or stretches when steering. Five poses rotate
+  only the front wheels (−20° to +20°) over a pixel-identical body, chosen from a smoothed
+  steering input. The curve squash and the old left/right sprites are gone.
+- **Android:** `versionCode` 13, service-worker cache `endurance-25d-v1.2.6-2026.12.08`.
+- Verified by pixel diff (poses differ only in the front-wheel zones) and visually through CDP
+  at 914×411 (upright body, angled front wheels at full lock both ways); 22/22 engine tests.
+- GitHub release: <https://github.com/welloliver1974/endurance-25d/releases/tag/v1.2.6>
+
+| File | SHA-256 |
+|---|---|
+| `Endurance-25D-1.2.6-debug.apk` | `04204464b76162caf81b769c0c9c2bf38b835e287fc0b5e321d963d9d211f66a` |
+| `Endurance-25D-1.2.6-windows-x64.msi` | `83da4e9ad171cb4d38206e3c854613ceed7acbaafd8f2bcbe6325c261d8005d9` |
+| `Endurance-25D-1.2.6-windows-x64-setup.exe` | `27d9784b834b149cd7876d08ca90e4eafafd9054805725eea2dbbac7c6bbeb10` |
+| `Endurance-25D-1.2.6-windows-x64-portable.exe` | `12588a7cb3877cb8ba018baca023f880401aab9501ff9942c1da652025a6229e` |
 
 ---
 

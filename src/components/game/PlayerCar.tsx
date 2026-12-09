@@ -11,7 +11,13 @@ import { createGlowTexture, createSoftRadial } from '@/utils/textures';
 import { fx } from '@/utils/fxBus';
 import { sim } from '@/utils/simBus';
 
-const SPRITE_ORDER = ['/sprites/player-car.png', '/sprites/player-car-left.png', '/sprites/player-car-right.png'];
+const SPRITE_ORDER = [
+  '/sprites/player-car-s-l2.png',
+  '/sprites/player-car-s-l1.png',
+  '/sprites/player-car.png',
+  '/sprites/player-car-s-r1.png',
+  '/sprites/player-car-s-r2.png',
+];
 const DUST_COUNT = 26;
 /**
  * Half-width of the car body actually painted in the sprite (the 2.7 m plane
@@ -112,7 +118,9 @@ export function PlayerCar() {
   const dustCursor = useRef(0);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  const currentSprite = useRef(0);
+  const currentSprite = useRef(2);
+  /** Smoothed steering (-1..1) driving only the front-wheel pose. */
+  const steerSmooth = useRef(0);
 
   useFrame((state, delta) => {
     if (!car.current || !material.current) return;
@@ -122,9 +130,9 @@ export function PlayerCar() {
     const bob = Math.sin(t * 9.5) * 0.018 * speedRatio;
     const braking = input.state.brake > 0.05;
 
-    // The car is a flat sprite: never rotate it like a card (that made it look
-    // square while turning). The turn is told by the side sprites and a subtle
-    // weight-shift squash, and the whole car is kept inside the guardrail.
+    // The car is a flat sprite: the body NEVER rotates or stretches with the
+    // steering. Only the front-wheel pose changes (see below), and the whole
+    // car is kept inside the guardrail.
     const carX = clampX(sim.playerX);
 
     // A short squash after a hit, decaying over ~0.25 s.
@@ -133,25 +141,33 @@ export function PlayerCar() {
     squash.current = Math.max(0, squash.current - dt * 4);
     const squashY = 1 - squash.current * 0.06;
     const squashX = 1 + squash.current * 0.04;
-    const turn = Math.min(1, Math.abs(sim.playerVelX) / 6);
-    car.current.scale.set(squashX * (1 - turn * 0.035), squashY, 1);
+    car.current.scale.set(squashX, squashY, 1);
 
     car.current.position.set(carX, 0.88 + bob, 0);
 
     const tint = playerTint(sim.light);
     material.current.color.setScalar(tint);
 
-    // Swap to the angled sprite early, and only come back once the car is
-    // almost straight (hysteresis), so the turn reads as a pose, not a flicker.
-    const turnThreshold = currentSprite.current === 0 ? 0.22 : 0.12;
-    let want = 0;
-    if (sim.status === 'playing' && sim.speedKmh > 25) {
-      if (sim.playerVelX < -turnThreshold) want = 1;
-      else if (sim.playerVelX > turnThreshold) want = 2;
+    // Front wheels only: the five poses share the exact same body; only the
+    // small front wheels angle with the (smoothed) steering input, so turning
+    // the wheel never turns or deforms the whole car.
+    const steerTarget =
+      sim.status === 'playing' && sim.speedKmh > 25
+        ? Math.max(-1, Math.min(1, input.state.steer))
+        : 0;
+    const steerStep = 3.2 * dt;
+    if (steerSmooth.current < steerTarget) {
+      steerSmooth.current = Math.min(steerTarget, steerSmooth.current + steerStep);
+    } else if (steerSmooth.current > steerTarget) {
+      steerSmooth.current = Math.max(steerTarget, steerSmooth.current - steerStep);
     }
-    if (want !== currentSprite.current) {
-      currentSprite.current = want;
-      material.current.map = textures[want];
+    if (Math.abs(steerTarget) < 0.05 && Math.abs(steerSmooth.current) < 0.08) {
+      steerSmooth.current = 0;
+    }
+    const pose = Math.max(0, Math.min(4, Math.round(((steerSmooth.current + 1) / 2) * 4)));
+    if (pose !== currentSprite.current) {
+      currentSprite.current = pose;
+      material.current.map = textures[pose];
     }
 
     if (shadow.current) {
@@ -239,7 +255,7 @@ export function PlayerCar() {
         <planeGeometry args={[2.7, 2.05]} />
         <meshBasicMaterial
           ref={material}
-          map={textures[0]}
+          map={textures[2]}
           transparent
           alphaTest={0.03}
           depthWrite={false}
