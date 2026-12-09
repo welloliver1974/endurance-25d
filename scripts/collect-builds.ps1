@@ -24,15 +24,56 @@ New-Item -ItemType Directory -Force -Path $out | Out-Null
 $pkg     = Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
 $version = $pkg.version
 
+# Newest source file we care about. An artifact older than this is stale: it was
+# built from code that has since changed. Without this check the script happily
+# renames yesterday's binary to today's version number - the file looks new, the
+# code inside is old, and every downstream step "succeeds".
+function Get-NewestSourceTime {
+    $paths = @(
+        (Join-Path $root 'src'),
+        (Join-Path $root 'public'),
+        (Join-Path $root 'package.json'),
+        (Join-Path $root 'next.config.mjs')
+    )
+    $newest = Get-Item (Join-Path $root 'package.json')
+    foreach ($p in $paths) {
+        if (-not (Test-Path $p)) { continue }
+        $item = Get-Item $p
+        if ($item.PSIsContainer) {
+            Get-ChildItem $p -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
+                if ($_.LastWriteTime -gt $newest.LastWriteTime) { $newest = $_ }
+            }
+        } elseif ($item.LastWriteTime -gt $newest.LastWriteTime) {
+            $newest = $item
+        }
+    }
+    return $newest
+}
+
+$newestSource = Get-NewestSourceTime
+
 function Copy-Artifact([string]$Source, [string]$Name) {
     if (-not (Test-Path $Source)) {
         Write-Host "  -  $Name (not built)" -ForegroundColor DarkGray
         return $false
     }
-    $target = Join-Path $out $Name
+    $file    = Get-Item $Source
+    $builtAt = $file.LastWriteTime
+    $stale   = $builtAt -lt $newestSource.LastWriteTime
+    $target  = Join-Path $out $Name
     Copy-Item $Source $target -Force
     $mb = [math]::Round((Get-Item $target).Length / 1MB, 1)
-    Write-Host "  OK $Name ($mb MB)" -ForegroundColor Green
+
+    if ($stale) {
+        Write-Host "  !! $Name ($mb MB) - STALE" -ForegroundColor Red
+        Write-Host "     built $($builtAt.ToString('dd/MM/yyyy HH:mm:ss'))" -ForegroundColor Red
+        Write-Host "     newest source is $($newestSource.LastWriteTime.ToString('dd/MM/yyyy HH:mm:ss')) ($($newestSource.Name))" -ForegroundColor Red
+        Write-Host "     This binary predates the current code. Rebuild it:" -ForegroundColor Yellow
+        Write-Host "       npm run android:debug / npm run desktop:build" -ForegroundColor Yellow
+        $script:staleCount++
+    } else {
+        Write-Host "  OK $Name ($mb MB, built $($builtAt.ToString('dd/MM HH:mm')))" -ForegroundColor Green
+    }
     return $true
 }
 
@@ -41,6 +82,7 @@ Write-Host "Endurance 25D $version - collecting artifacts" -ForegroundColor Cyan
 Write-Host "--------------------------------------------------"
 
 $found = 0
+$staleCount = 0
 
 # --- Android (Gradle default output) ---
 $apk = Join-Path $root 'android\app\build\outputs\apk\debug\app-debug.apk'
@@ -83,6 +125,13 @@ Get-ChildItem $out -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } |
         $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
         "$h  $($_.Name)"
     } | Set-Content (Join-Path $out 'SHA256SUMS.txt') -Encoding ASCII
+
+if ($staleCount -gt 0) {
+    Write-Host ""
+    Write-Host "$staleCount of $found artifact(s) are STALE - do not publish them." -ForegroundColor Red
+    Write-Host "They were built before the current source. Rebuild, then run this again." -ForegroundColor Red
+    exit 2
+}
 
 Write-Host "$found artifact(s) in $out" -ForegroundColor Green
 Get-ChildItem $out -File | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}} |
