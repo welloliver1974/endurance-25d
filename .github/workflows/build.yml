@@ -1,0 +1,198 @@
+name: build
+
+# Why this workflow exists: every release before this one was built by hand on a
+# Windows notebook, and the failures were all environmental - Java 11 instead of
+# 17, `call` in PowerShell, artifacts landing in a folder nobody could find. None
+# of that is about the game. Push a tag and the binaries build here.
+#
+# Triggers:
+#   - pull_request / push to main or a feature branch -> verify only (no upload)
+#   - tag v*                                          -> verify + build + attach to a release
+
+on:
+  push:
+    branches: [main, 'feature/**']
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------- verify
+  # Cheap gate. If this fails the artifacts are never built, so a broken
+  # commit cannot produce a release.
+  verify:
+    name: typecheck + tests + web build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Engine tests
+        run: npm test
+
+      - name: Web export
+        run: npm run build
+
+      - name: Upload static export
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-export
+          path: out/
+          retention-days: 7
+
+  # ---------------------------------------------------------------- android
+  android:
+    name: Android debug APK
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Gradle 8.x + AGP 8.13 need JDK 17 minimum; 21 is what the notebook used.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - run: npm ci
+
+      - name: Web build + cap sync
+        run: npm run android:sync
+
+      - name: Gradle assembleDebug
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename with the version from package.json
+        id: apk
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          SRC=android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$SRC" || { echo "APK missing - gradle reported success without it"; exit 1; }
+          mkdir -p dist
+          cp "$SRC" "dist/Endurance-25D-$VERSION-debug.apk"
+          echo "path=dist/Endurance-25D-$VERSION-debug.apk" >> "$GITHUB_OUTPUT"
+          ls -la dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: dist/*.apk
+          retention-days: 30
+
+  # ---------------------------------------------------------------- windows
+  # Tauri bundles MSI + NSIS, and NSIS needs Windows (WiX/NSIS toolchain).
+  windows:
+    name: Windows MSI + setup EXE
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      # `tauri build` runs beforeBuildCommand (npm run build) by itself.
+      - name: Tauri build
+        run: npx tauri build
+
+      - name: Collect bundles
+        id: bundles
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $bundle  = 'src-tauri/target/release/bundle'
+          if (-not (Test-Path $bundle)) { throw "bundle folder missing: tauri build failed" }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $kinds = @(
+            @{ Pattern = '*.msi';          Suffix = 'windows-x64.msi' },
+            @{ Pattern = '*-setup.exe';    Suffix = 'windows-x64-setup.exe' },
+            @{ Pattern = '*portable*.exe'; Suffix = 'windows-x64-portable.exe' }
+          )
+          $found = 0
+          foreach ($k in $kinds) {
+            $f = Get-ChildItem $bundle -Recurse -Filter $k.Pattern -File -ErrorAction SilentlyContinue |
+                 Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if ($f) {
+              Copy-Item $f.FullName "dist/Endurance-25D-$version-$($k.Suffix)" -Force
+              $found++
+            }
+          }
+          if ($found -eq 0) { throw "no Windows bundle produced" }
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-bundles
+          path: dist/*
+          retention-days: 30
+
+  # ---------------------------------------------------------------- release
+  # Only on a tag. Attaches everything to the GitHub release for that tag.
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Flatten and hash
+        run: |
+          mkdir -p release
+          find artifacts -type f \( -name '*.apk' -o -name '*.msi' -o -name '*.exe' \) \
+            -exec cp {} release/ \;
+          cd release
+          ls -la
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Attach to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            Binaries below were built by GitHub Actions from the tag commit.
+            SHA256SUMS.txt has the checksums.
