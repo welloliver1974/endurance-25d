@@ -174,7 +174,7 @@ export function applySpeedModeToDrift(
   speedMode: SpeedMode,
   throttle: number
 ): DriftState {
-  if (speedMode === 'hold' && throttle === 0) {
+  if (speedMode === 'inertia' && throttle === 0) {
     // In hold mode with no throttle, reduce drift capability
     return {
       ...driftState,

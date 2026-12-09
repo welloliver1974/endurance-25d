@@ -3,12 +3,12 @@
  * Creates volumetric fog with reflections of neon lights and city lights
  */
 
-import React, { useMemo } from 'react';
-import { forwardRef, useFrame } from '@react-three/fiber';
+import React, { forwardRef, useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
-export const NeonFog = forwardRef(
-  ({ weather, timeLeft, intensity = 1.0 }: { weather: string; timeLeft: number; intensity?: number }, ref) => {
+export const NeonFog = forwardRef<THREE.Mesh, { weather: string; timeLeft: number; intensity?: number }>(
+  ({ weather, timeLeft, intensity = 1.0 }, ref) => {
     const fogUniforms = useMemo(
       () => ({
         uDensity: { value: 0.003 },

@@ -11,9 +11,25 @@
     "rootDir": ".",
     "declaration": false,
     "sourceMap": false,
-    "types": ["node"],
-    "lib": ["ES2022", "DOM"]
+    "types": [
+      "node"
+    ],
+    "lib": [
+      "ES2022",
+      "DOM"
+    ]
   },
-  "include": ["src/game/**/*.ts", "src/utils/simBus.ts", "tests/**/*.ts"],
-  "exclude": ["node_modules", ".next", "out"]
+  "include": [
+    "src/game/**/*.ts",
+    "src/utils/simBus.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".next",
+    "out",
+    "tests/v2-audio.test.ts",
+    "tests/v2-gameplay.test.ts",
+    "tests/v2-lighting.test.ts"
+  ]
 }

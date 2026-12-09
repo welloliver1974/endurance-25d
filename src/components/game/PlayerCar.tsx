@@ -10,8 +10,6 @@ import { playerTint } from '@/game/palette';
 import { createGlowTexture, createSoftRadial } from '@/utils/textures';
 import { fx } from '@/utils/fxBus';
 import { sim } from '@/utils/simBus';
-import { fx } from '@/utils/fxBus';
-import { calculateTurnDirection } from '@/game/v2-lighting';
 
 const SPRITE_ORDER = [
   '/sprites/player-car-s-l2.png',

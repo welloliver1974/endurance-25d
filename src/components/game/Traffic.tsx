@@ -122,11 +122,12 @@ export function Traffic() {
       if (tail) {
         // Dynamic rear lights based on darkness
         const night = Math.max(0, sim.light - 1);
-        const intensity = Math.min(1, night * 0.95 * (1 + Math.abs(car.curve) * 0.2));
-        tail.material.opacity = intensity;
+        const intensity = Math.min(1, night * 0.95 * (1 + Math.abs(sim.curve) * 0.2));
+        const tailMat = tail.material as THREE.MeshBasicMaterial;
+        tailMat.opacity = intensity;
         tail.position.set(x, 0.78, -ahead + 0.32);
         // Add bright red taillight glow to show identity
-        (tail.material as THREE.MeshBasicMaterial).color.setScalar(Math.min(1.5, intensity));
+        tailMat.color.setScalar(Math.min(1.5, intensity));
       }
     }
   });
@@ -162,13 +163,13 @@ export function Traffic() {
           <DynamicLight
             key={`traffic-${i}`}
             position={[
-              cars.current[i]?.position[0] || 0,
+              cars.current[i]?.position.x || 0,
               1.2,
-              (cars.current[i]?.position[2] || 0) - 10,
+              (cars.current[i]?.position.z || 0) - 10,
             ]}
             intensity={1.1}
             color={new THREE.Color('#FF6B4A')}
-            curve={cars.current[i]?.curve || 0}
+            curve={sim.curve || 0}
             turnDirection={0}
             surface={'road'}
             animationScale={1.5}

@@ -62,7 +62,7 @@ export function DynamicLight({
         <spotLight
           ref={lightRef}
           position={position}
-          target={targetRef}
+          target={targetRef.current ?? undefined}
           angle={Math.PI / 6} // 30 degree cone
           penumbra={0.4}
           intensity={adjustedIntensity}
@@ -74,8 +74,6 @@ export function DynamicLight({
           shadow-mapSize-height={512}
           shadow-bias={-0.0001}
           shadow-normalBias={0.05}
-          transparent
-          opacity={0.9}
         />
       </object3D>
 
