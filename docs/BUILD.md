@@ -100,17 +100,30 @@ Output:
 android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
+> [!warning] The APK does NOT land in `dist-builds/` by itself
+> Gradle writes to `android\app\build\outputs\apk\debug\app-debug.apk`, deep inside the
+> android folder. Windows bundles land in `src-tauri\target\release\bundle\`. Collect both with
+> versioned names in one step:
+>
+> ```powershell
+> npm run collect          # or: npm run collect -- -Open
+> ```
+>
+> That copies into `dist-builds/` as `Endurance-25D-<version>-debug.apk` (+ msi/setup/portable)
+> and rebuilds `SHA256SUMS.txt`. `npm run android:build-all` does the Gradle build and the
+> collection in one command.
+
 Copy it to the release folder with a versioned name:
 
 ```powershell
 Copy-Item android/app/build/outputs/apk/debug/app-debug.apk `
-  dist-builds/Endurance-25D-1.2.2-debug.apk
+  dist-builds/Endurance-25D-$version-debug.apk
 ```
 
 Install on a connected device or emulator:
 
 ```powershell
-adb install -r dist-builds/Endurance-25D-1.2.2-debug.apk
+adb install -r dist-builds/Endurance-25D-$version-debug.apk
 adb shell am start -n com.endurance25d.hd/.MainActivity
 ```
 

@@ -13,7 +13,9 @@
     "android:sync": "npm run build && cap sync android",
     "android:debug": "npm run android:sync && cd android && gradlew.bat assembleDebug",
     "android:release": "npm run android:sync && cd android && gradlew.bat assembleRelease bundleRelease",
-    "desktop:build": "tauri build"
+    "desktop:build": "tauri build",
+    "collect": "powershell -ExecutionPolicy Bypass -File scripts/collect-builds.ps1",
+    "android:build-all": "npm run android:debug && npm run collect"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.3",
