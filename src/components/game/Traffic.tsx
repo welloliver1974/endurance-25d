@@ -9,6 +9,7 @@ import { TRAFFIC_POOL } from '@/game/constants';
 import { curveOffset } from '@/game/road';
 import { createGlowTexture, createSoftRadial } from '@/utils/textures';
 import { sim } from '@/utils/simBus';
+import { DynamicLight } from './DynamicLight';
 
 const CAR_SPRITES = [
   '/sprites/car-red.png',
@@ -119,8 +120,13 @@ export function Traffic() {
         shadow.position.set(x, 0.042, -ahead + 0.75);
       }
       if (tail) {
-        tail.visible = sim.light > 1.04;
+        // Dynamic rear lights based on darkness
+        const night = Math.max(0, sim.light - 1);
+        const intensity = Math.min(1, night * 0.95 * (1 + Math.abs(car.curve) * 0.2));
+        tail.material.opacity = intensity;
         tail.position.set(x, 0.78, -ahead + 0.32);
+        // Add bright red taillight glow to show identity
+        (tail.material as THREE.MeshBasicMaterial).color.setScalar(Math.min(1.5, intensity));
       }
     }
   });
@@ -129,6 +135,7 @@ export function Traffic() {
     <group name="traffic">
       {Array.from({ length: TRAFFIC_POOL }, (_, i) => (
         <group key={i}>
+          {/* Shadow */}
           <mesh
             ref={(node) => {
               shadows.current[i] = node;
@@ -140,6 +147,7 @@ export function Traffic() {
             <planeGeometry args={[1, 1]} />
           </mesh>
 
+          {/* Car body */}
           <mesh
             ref={(node) => {
               cars.current[i] = node;
@@ -150,6 +158,24 @@ export function Traffic() {
             <planeGeometry args={[2.45, 1.95]} />
           </mesh>
 
+          {/* Dynamic light for each traffic car */}
+          <DynamicLight
+            key={`traffic-${i}`}
+            position={[
+              cars.current[i]?.position[0] || 0,
+              1.2,
+              (cars.current[i]?.position[2] || 0) - 10,
+            ]}
+            intensity={1.1}
+            color={new THREE.Color('#FF6B4A')}
+            curve={cars.current[i]?.curve || 0}
+            turnDirection={0}
+            surface={'road'}
+            animationScale={1.5}
+            showSpotlight={false}
+          />
+
+          {/* Rear taillights */}
           <mesh
             ref={(node) => {
               tails.current[i] = node;

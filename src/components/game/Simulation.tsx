@@ -65,6 +65,10 @@ export function Simulation() {
       }
     }
 
+    // Update curve surface data for lighting calculations
+    fx.curve = sim.curve;
+    fx.surface = sim.offroad ? 'offroad' : (sim.onIce ? 'ice' : 'road');
+
     sound.updateContinuous({
       speedKmh: sim.speedKmh,
       maxSpeedKmh: 255,

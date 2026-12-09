@@ -35,6 +35,15 @@ Criar o remaster 2.5D **Endurance 25D** do clássico de corrida, no padrão de p
 
 ## 3. Decisões técnicas
 
+- **Iluminação dinâmica V2 (v1.2):** Sistema completo de luzes dinâmicas (implementada 2026-12-09)
+  - Faróis que reagem à curva da estrada (`fx.curve`) e intensidade da escuridão (`light`)
+  - Luzes de tráfego com brilho de lanternas que pulsa com a noite (`night × (1 + |curve| × 0.2)`)
+  - Configuração centralizada em `src/game/v2-lighting.ts` com parâmetros ajustáveis (sensitivity: 0.4, bias: 0.15)
+  - Componente `DynamicLight` em R3F com `THREE.SpotLight` para cones baseados na direção das curvas
+  - Atenuação por superfície (road: 150m, ice: 100m, wet: 140m, offroad: 120m)
+  - Pulse animado para vida nas luzes (1 ± 0.1 × animationScale Hz)
+  - Governado por FASE 2, 2.1 do plano de melhorias V2 (ver `docs/IMPROVEMENT_PLAN_V2.md`)
+
 - **Engine pura e determinística:** passo fixo de 60 Hz, RNG `mulberry32`, seed por dia; `retryDay` reutiliza a mesma seed.
 - **Separação de estado:** a engine escreve no `simBus` mutável a 60 Hz; o Zustand só recebe eventos discretos (sem re-render por frame).
 - **Tráfego:** pool de 40 carros, spawn por intervalo de tempo, fade-in, sem sobreposição na mesma faixa.

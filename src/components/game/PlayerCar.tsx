@@ -10,6 +10,8 @@ import { playerTint } from '@/game/palette';
 import { createGlowTexture, createSoftRadial } from '@/utils/textures';
 import { fx } from '@/utils/fxBus';
 import { sim } from '@/utils/simBus';
+import { fx } from '@/utils/fxBus';
+import { calculateTurnDirection } from '@/game/v2-lighting';
 
 const SPRITE_ORDER = [
   '/sprites/player-car-s-l2.png',
@@ -186,7 +188,10 @@ export function PlayerCar() {
     // Tail lights: dim glow at night, bright when braking (also by day).
     if (tailMaterial.current) {
       const base = night > 0.12 ? Math.min(0.95, night * 0.85) : 0;
-      tailMaterial.current.opacity = Math.max(base, braking ? 0.9 : 0);
+      // V2: dynamic taillights pulse on curves. Kept on the SHARED material
+      // (both lamps use `tailRed`), so a per-lamp write would just fight itself.
+      const curvePulse = 1 + Math.min(1, Math.abs(sim.curve)) * 0.2;
+      tailMaterial.current.opacity = Math.min(1, Math.max(base, braking ? 0.9 : 0) * curvePulse);
     }
     const tailVisible = (tailMaterial.current?.opacity ?? 0) > 0.03;
     for (const tail of [tailLeft.current, tailRight.current]) {

@@ -9,4 +9,6 @@ export const fx = {
   smokeX: 0,
   smokeZ: 0,
   pass: 0,
+  curve: 0, // Current road curve (-1 to 1)
+  surface: 'road' as 'road' | 'offroad' | 'ice' | 'wet', // Current surface type
 };
