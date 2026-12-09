@@ -61,10 +61,11 @@ function Copy-Artifact([string]$Source, [string]$Name) {
     $builtAt = $file.LastWriteTime
     $stale   = $builtAt -lt $newestSource.LastWriteTime
     $target  = Join-Path $out $Name
-    Copy-Item $Source $target -Force
-    $mb = [math]::Round((Get-Item $target).Length / 1MB, 1)
+    $mb = [math]::Round($file.Length / 1MB, 1)
 
     if ($stale) {
+        # Do not leave a stale binary wearing the new version number.
+        if (Test-Path $target) { Remove-Item $target -Force }
         Write-Host "  !! $Name ($mb MB) - STALE" -ForegroundColor Red
         Write-Host "     built $($builtAt.ToString('dd/MM/yyyy HH:mm:ss'))" -ForegroundColor Red
         Write-Host "     newest source is $($newestSource.LastWriteTime.ToString('dd/MM/yyyy HH:mm:ss')) ($($newestSource.Name))" -ForegroundColor Red
@@ -93,18 +94,24 @@ $relApk = Join-Path $root 'android\app\build\outputs\apk\release\app-release.apk
 if (Copy-Artifact $relApk "Endurance-25D-$version-release.apk") { $found++ }
 
 # --- Windows (Tauri 2 bundler output) ---
+# target/release/bundle ACCUMULATES every build ever made, so taking "all files"
+# copies a dozen old installers onto the same target name. Take only the newest
+# file per artifact kind, or nothing is collected at all.
 $bundle = Join-Path $root 'src-tauri\target\release\bundle'
 if (Test-Path $bundle) {
-    Get-ChildItem -Path $bundle -Recurse -Include *.msi, *.exe -File | ForEach-Object {
-        $suffix = switch ($_.Extension) {
-            '.msi' { 'windows-x64.msi' }
-            '.exe' {
-                if ($_.Name -match 'setup') { 'windows-x64-setup.exe' }
-                elseif ($_.Name -match 'portable') { 'windows-x64-portable.exe' }
-                else { 'windows-x64.exe' }
-            }
+    $kinds = @(
+        @{ Pattern = '*.msi'; Suffix = 'windows-x64.msi' },
+        @{ Pattern = '*-setup.exe'; Suffix = 'windows-x64-setup.exe' },
+        @{ Pattern = '*portable*.exe'; Suffix = 'windows-x64-portable.exe' }
+    )
+    foreach ($kind in $kinds) {
+        $newest = Get-ChildItem -Path $bundle -Recurse -Filter $kind.Pattern -File -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($newest) {
+            if (Copy-Artifact $newest.FullName "Endurance-25D-$version-$($kind.Suffix)") { $found++ }
+        } else {
+            Write-Host "  -  Endurance-25D-$version-$($kind.Suffix) (not built)" -ForegroundColor DarkGray
         }
-        if (Copy-Artifact $_.FullName "Endurance-25D-$version-$suffix") { $found++ }
     }
 } else {
     Write-Host "  -  Windows bundles (not built: run npm run desktop:build)" -ForegroundColor DarkGray
