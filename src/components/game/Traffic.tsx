@@ -9,7 +9,6 @@ import { TRAFFIC_POOL } from '@/game/constants';
 import { curveOffset } from '@/game/road';
 import { createGlowTexture, createSoftRadial } from '@/utils/textures';
 import { sim } from '@/utils/simBus';
-import { DynamicLight } from './DynamicLight';
 
 const CAR_SPRITES = [
   '/sprites/car-red.png',
@@ -159,22 +158,14 @@ export function Traffic() {
             <planeGeometry args={[2.45, 1.95]} />
           </mesh>
 
-          {/* Dynamic light for each traffic car */}
-          <DynamicLight
-            key={`traffic-${i}`}
-            position={[
-              cars.current[i]?.position.x || 0,
-              1.2,
-              (cars.current[i]?.position.z || 0) - 10,
-            ]}
-            intensity={1.1}
-            color={new THREE.Color('#FF6B4A')}
-            curve={sim.curve || 0}
-            turnDirection={0}
-            surface={'road'}
-            animationScale={1.5}
-            showSpotlight={false}
-          />
+          {/*
+            V2 REMOVED a pointLight per traffic car here.
+            TRAFFIC_POOL is 40, so that was 40 live lights every frame: forward
+            rendering multiplies every lit pixel by the light count, and this is
+            what made the game crawl. The rear taillight below already gives the
+            cars their glow, and it costs nothing - it is an unlit material.
+            Do not put a light back inside this pool loop.
+          */}
 
           {/* Rear taillights */}
           <mesh

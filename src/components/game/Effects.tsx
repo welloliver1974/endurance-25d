@@ -57,6 +57,12 @@ export function Effects() {
   useFrame((_, delta) => {
     const dt = Math.min(0.05, delta);
 
+    // Nothing to animate: leaving early skips both position-buffer uploads.
+    // They used to run every frame for the whole game even with no impact.
+    if (fx.spark <= 0 && life.current <= 0 && fx.smoke <= 0 && smokeLife.current <= 0) {
+      return;
+    }
+
     // Sparks.
     if (fx.spark > 0) {
       fx.spark = 0;
