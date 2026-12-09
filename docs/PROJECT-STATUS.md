@@ -1,7 +1,7 @@
 # Endurance 25D — registro consolidado do projeto
 
-> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.1.3**.
-> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.1.3`
+> **Documento único de referência.** Reúne objetivo, decisões, arquitetura, ajustes, builds, verificação e pendências da versão **1.2.0-V2**.
+> Projeto: `E:\Apps\enduro\enduro-25d-hd` · Nome: **Endurance 25D** · appId: `com.endurance25d.hd` · Versão: `1.2.0-V2`
 > Plano mestre original: `C:\Users\welld\.opencode\plan\PLAN_V1_MESTRE_enduro.md`
 
 ---
@@ -43,6 +43,39 @@ Criar o remaster 2.5D **Endurance 25D** do clássico de corrida, no padrão de p
   - Atenuação por superfície (road: 150m, ice: 100m, wet: 140m, offroad: 120m)
   - Pulse animado para vida nas luzes (1 ± 0.1 × animationScale Hz)
   - Governado por FASE 2, 2.1 do plano de melhorias V2 (ver `docs/IMPROVEMENT_PLAN_V2.md`)
+
+- **Névoa Neon V2 (v1.2):** Shader volumétrico para Dia 4 (Cidade Neon)
+  - Névoa com ruído simplex para movimento orgânico
+  - Reflexos de luzes neon na névoa (vermelho ao pôr do sol, ciano à noite)
+  - Pulso de intensidade sincronizado com ritmo ambiente
+  - Falloff natural nas bordas
+  - Implementado em `src/shaders/neon-fog.tsx`
+
+- **Parallax de Velocidade V2 (v1.2):** Camadas de paralaxe ativadas > 180 km/h
+  - 4 camadas: terreno (0.3x), vegetação (0.5x), cidade (0.7x - Dia 4), chuva/vento (1.0x - Dias 3,5)
+  - Multiplicador até 1.5x na velocidade máxima
+  - Reciclagem automática de objetos
+  - Configuração em `src/game/v2-parallax.ts`, componente `ParallaxLayer.tsx`
+
+- **Áudio Retro V2 (v1.2):** Motor 8-bit procedural com sintetizador
+  - Waveform sawtooth autêntico, frequência baseada em marcha/RPM
+  - Filtro lowpass que abre em RPM alto
+  - SFX retro: trocas de marcha (square wave), colisões, ultrapassagens, contagem regressiva
+  - Implementado em `src/audio/synth-engine.ts`
+
+- **Ambiente de Vento V2 (v1.2):** Áudio ambiental por dia/clima
+  - Dia 2: Brisa suave (névoa)
+  - Dia 3: Vento oco frio (neve)
+  - Dia 4: Vento túnel urbano (névoa cidade)
+  - Dia 5: Rumble de tempestade (nevasca)
+  - Rajadas aleatórias dinâmicas
+  - Implementado em `src/audio/wind-ambience.ts`
+
+- **Mecânicas de Gameplay V2 (v1.2):**
+  - **Drift**: >80 km/h + curva + fora do centro >0.5s = pontos (+10 por drift, +20/s, +10 mudança direção)
+  - **Bônus Velocidade**: +10% (160-199), +25% (200-239), +50% (240+) por ultrapassagem
+  - **Conquistas Dinâmicas**: DRIFT_MASTER (5 drifts), SPEED_DEMON (3x 240km/h), NIGHT_RUNNER (campanha à noite), CLEAN_RACER (3 dias sem colisão)
+  - Implementado em `src/game/v2-gameplay.ts`, integrado em `engine.ts`
 
 - **Engine pura e determinística:** passo fixo de 60 Hz, RNG `mulberry32`, seed por dia; `retryDay` reutiliza a mesma seed.
 - **Separação de estado:** a engine escreve no `simBus` mutável a 60 Hz; o Zustand só recebe eventos discretos (sem re-render por frame).

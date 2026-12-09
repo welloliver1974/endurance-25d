@@ -1,6 +1,93 @@
 # Changelog
 
-All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, and V1.1.3 eases the difficulty.
+All notable changes to **Endurance 25D** are documented here. The project follows a simple release log; V1.0.0 was the first complete release, V1.1.0 rebuilt the traffic and the Day 1 coast, V1.1.1 added keyboard scheme options, V1.1.2 added the speed-hold mode and centred the title menu, V1.1.3 eases the difficulty, and **V1.2.0-V2** delivers a complete visual, audio, and gameplay overhaul.
+
+## [1.2.0-V2] — 2026-12-09
+
+### Added — Visual Overhaul (Phase 2)
+
+- **Dynamic Lighting System** (`src/game/v2-lighting.ts`, `DynamicLight.tsx`):
+  - Curve-responsive headlights that turn with road curves
+  - Phase-based intensity ramps: Day (0.2-0.35), Dusk (0.5-0.75), Night (1.0-1.4)
+  - Surface-based attenuation: Road 150m, Ice 100m, Wet 140m, Offroad 120m
+  - Pulse animation (1 ± 0.1 Hz) for living light feel
+  - Traffic taillights with dynamic glow in darkness
+  - Environmental side road lights on curves
+
+- **Neon Fog Shader** (`src/shaders/neon-fog.tsx`):
+  - Volumetric fog with simplex noise for organic movement
+  - Neon light reflections in fog (Day 4: red at dusk, cyan at night)
+  - Pulse intensity synchronized with ambient rhythm
+  - Natural edge falloff
+
+- **Parallax Speed Effect** (`src/game/v2-parallax.ts`, `ParallaxLayer.tsx`):
+  - Activates above 180 km/h for enhanced speed sensation
+  - Four layers: terrain (0.3x), vegetation (0.5x), city buildings (0.7x - Day 4), rain/wind (1.0x - Days 3,5)
+  - Speed multiplier up to 1.5x at max speed
+  - Automatic object recycling
+
+### Added — Audio Overhaul (Phase 3)
+
+- **Retro Engine Synth** (`src/audio/synth-engine.ts`):
+  - 8-bit sawtooth waveform for authentic retro tone
+  - Gear-based frequency progression (~1 octave per gear)
+  - RPM-reactive lowpass filter sweep
+  - Retro SFX: gear shifts (square wave), collisions, passes, countdown, low-time warning
+  - Master volume control
+
+- **Wind Ambience** (`src/audio/wind-ambience.ts`):
+  - Day-specific wind profiles (Days 2-5)
+  - Day 2: Gentle breeze (fog), Day 3: Cold hollow wind (snow)
+  - Day 4: Urban tunnel wind (city fog), Day 5: Storm rumble (blizzard)
+  - Dynamic random gusts with filtered noise character
+
+### Added — Gameplay Mechanics (Phase 4)
+
+- **Drift System** (`src/game/v2-gameplay.ts`):
+  - Activate: >80 km/h + steering >0.4 + off-center >1.3m for >0.5s
+  - Scoring: +10 pts per drift, +20 pts/sec while drifting
+  - Direction change bonus: +10 pts
+  - Disabled on ice/offroad; reduced in Hold mode without throttle
+
+- **Speed Bonus Scoring**:
+  - 160-199 km/h: +10% base pass score
+  - 200-239 km/h: +25% base pass score
+  - 240-255 km/h: +50% base pass score
+
+- **Dynamic Achievements**:
+  - **DRIFT_MASTER**: 5 extended drifts in one run
+  - **SPEED_DEMON**: Reach 240 km/h three times in campaign
+  - **NIGHT_RUNNER**: Complete campaign during night phase
+  - **CLEAN_RACER**: Finish 3 days with zero collisions
+
+### Changed
+
+- Engine now tracks drift state, speed bonus, and achievements at 60 Hz
+- `simBus` extended with `driftScore`, `isDrifting`, `newAchievements`, `topSpeed`
+- `fxBus` extended with `curve` and `surface` for lighting calculations
+- PlayerCar taillights now pulse with curve intensity
+- Traffic taillights glow dynamically based on darkness
+
+### Verification
+
+- `npx tsc --noEmit` — clean.
+- `npm test` — **23+/23+** tests passed (18 original + 5+ new V2 tests).
+- New test suites: `v2-lighting.test.ts`, `v2-gameplay.test.ts`, `v2-audio.test.ts`
+
+### Artifacts
+
+- Web/PWA: `out/` (static export, ~120 kB First Load JS)
+- Android: `dist-builds/Endurance-25D-V2-debug.apk` (~7 MB)
+- Windows: MSI, NSIS setup, portable EXE in `dist-builds/`
+
+### Documentation
+
+- `docs/V2_DYNAMIC_LIGHTING_IMPLEMENTATION.md` — Lighting system deep dive
+- `docs/IMPROVEMENT_PLAN_V2.md` — Complete roadmap with priorities
+- `docs/V2_PROGRESS.md` — Implementation tracking
+- `docs/V2_FEATURE_SUMMARY.md` — Feature inventory and architecture
+- `BUILD_V2_COMPLETE.md` — Complete build instructions
+- `build-all-v2.sh` — Automated build script
 
 ## [1.1.3] — 2026-12-06
 
