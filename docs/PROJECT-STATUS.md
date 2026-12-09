@@ -140,13 +140,13 @@ Pasta: `dist-builds/`
 
 ## 7. Verificação (evidências)
 
-- `npm test` → **20/20** testes.
+- `npm test` → **22/22** testes.
 - `npx tsc --noEmit` → limpo.
-- `npm run build` → export estático, First Load JS **109 kB**.
+- `npm run build` → export estático, First Load JS **110 kB**.
 - Passes a 240 km/h: **192 / 250 / 246 / 241 / 246** (metas 150/220/220/220/220; 128% / 114% / 112% / 110% / 112%).
 - Novos testes de tráfego: largada limpa, ausência de paredão de 3 faixas, faixa livre a cada 20 m, sem sobreposição no spawn, sem troca de faixa nos Dias 1–2.
-- **Android:** `npm run android:debug` → BUILD SUCCESSFUL (JDK 21 / SDK 36); APK 6,60 MB.
-- **Windows:** `npm run desktop:build` → MSI 3,69 MiB, NSIS 2,69 MiB, portátil 10,0 MB.
+- **Android:** `npm run android:debug` → BUILD SUCCESSFUL (JDK 21 / SDK 36); APK 6,39 MB.
+- **Windows:** `npm run desktop:build` → MSI 3,78 MiB, NSIS 2,78 MiB, portátil 9,64 MB.
 - **Teclado (1.1.1):** `KeyScheme` persistido em `Settings`, aplicado via `input.setKeyScheme`; UI em Ajustes → Teclado (WASD / Direcionais / Híbrido).
 - **Velocidade (1.1.2, corrigido em 1.2.4):** `SpeedMode` persistido em `Settings` (`inertia` padrão / `coast`), aplicado via `engine.setSpeedMode`; UI em Ajustes → Velocidade (Inércia / Segurar). Teste dedicado na suíte.
 - **Dificuldade (1.1.3):** metas 150/220 e bandas de tráfego mais lentas; espaçamento ~27 m (D1) e ~20 m (D2–5), ~25–30% menos carros na tela.
@@ -154,6 +154,7 @@ Pasta: `dist-builds/`
 - **Passe visual (1.2.0):** lanternas de freio, sombra esticada, squash de impacto, inclinação suavizada, poeira no acostamento, marcas de pneu, brilho molhado noturno, quarta camada de colinas, flores, postes, pássaros, neon na cidade, terceira linha de espuma, cintilância do sol e gaivotas.
 - **Responsivo (1.2.1):** capturas em Chrome de 390×844, 640×360, 780×360, 844×390, 914×411, 1024×600, 1280×800, 600×960 e 800×1280 (título, Ajustes topo/fim, Treino, jogo e pausa), sem corte nem rolagem horizontal. APK 1.2.1 instalado no emulador `Medium_Phone_API_36.1` (914×411 CSS): título com menu em 307–727 px e rodapé em 387–403 px; Ajustes em 31–401 px com corpo 294/294 px; app aberto sem crash no logcat.
 - **Toque (1.2.2):** teste de regressão via Chrome DevTools Protocol em 914×411 (mobile, emulação de toque com 5 pontos, `Input.dispatchTouchEvent` real): toque em ❚❚ abriu o painel de pausa e toque em 🔊 alternou mudo (🔊 → 🔇); o joystick apareceu sob o dedo (`left 92px`, knob `translateX(36px)`), sumiu e voltou ao centro ao soltar; GAS + joystick simultâneos levaram a velocidade de 0 a 163 km/h com o knob em `translateX(36px)`. Novo teste da engine: 200 km/h em curva forçada por 8 s sem direção mantém deriva < 0,9 m e velocidade lateral < 0,8 m/s, e esterçar −1 ainda desloca o carro > 0,8 m.
+- **Câmera de perseguição (1.2.7):** diagnóstico por medição CDP em 1280×800 a 120 km/h com as mãos fora do volante — com a câmera fixa no centro da pista, o carro nas faixas laterais ficava ±259 px fora do centro da tela e com 77–79 px de largura (contra 88 px no centro): a traseira plana era vista a ~23° (40° no guardrail) mostrando 0% da lateral, lida como "carro inclinado para o lado da faixa". Com o follow lateral suavizado (0,18 s) o deslocamento cai para ≤4 px e o span dos pneus traseiros é idêntico (541–738 px) nas três faixas; a pista desliza nas trocas de faixa. Evidência detalhada em `docs/QA.md`; poses das rodas (1.2.6) inalteradas.
 - **Auditoria de marca:** zero “enduro” em nomes/textos de `public/`, `src/` e nativos; classe interna `EnduranceEngine`.
 - Screenshots em `docs/screenshots/` (título e Dia 1 atualizados com o novo litoral).
 
